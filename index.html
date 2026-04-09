@@ -1,0 +1,2240 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cổng Thông Tin Điện Tử & Hệ Thống Quản Trị</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brandBlue: 'var(--color-brand-blue, #004b87)', 
+                        brandRed: 'var(--color-brand-red, #b91c1c)',  
+                        linkBlue: 'var(--color-brand-blue, #055699)',   
+                        bgGray: '#f8fafc',
+                        bgOffWhite: '#fafafa', 
+                    },
+                    fontFamily: {
+                        sans: ['Roboto', 'Arial', 'sans-serif'], 
+                        inter: ['Inter', 'sans-serif'], 
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f4f6f8; }
+        
+        /* Generic Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Frontend Specific Styles (Classic) */
+        .module-header { border-bottom: 2px solid var(--color-brand-red, #b91c1c); }
+        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .fade-enter { opacity: 0; animation: fadeIn 0.3s forwards; }
+        @keyframes fadeIn { to { opacity: 1; } }
+        .article-body p { margin-bottom: 1rem; line-height: 1.6; }
+        .article-body img { max-width: 100%; border-radius: 2px; margin: 1rem auto; display: block; box-shadow: none; }
+        .article-body h3 { font-size: 1.2rem; font-weight: bold; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+        .article-body a { color: var(--color-brand-blue, #055699); text-decoration: underline; }
+
+        /* Admin Specific Styles (Classic ExtJS/WinForms Style) */
+        .win-font { font-family: Tahoma, Arial, sans-serif; font-size: 11px; }
+        .win-input { border: 1px solid #B5B8C8; padding: 3px 4px; font-family: Tahoma, sans-serif; font-size: 11px; background: white; color: black; outline: none; }
+        .win-input:focus { border-color: #555; }
+        .win-input[disabled], .win-input[readonly] { background: #eee; color: #888; border-color: #ccc; cursor: not-allowed; }
+        .win-btn { display: inline-flex; align-items: center; gap: 4px; border: 1px solid transparent; background: transparent; padding: 3px 6px; font-family: Tahoma, sans-serif; font-size: 11px; cursor: pointer; color: #333; outline: none; text-transform: none; font-weight: normal;}
+        .win-btn:hover { border: 1px solid #99BBE8; background: #DFE8F6; border-radius: 2px; }
+        .win-table { width: 100%; border-collapse: collapse; font-family: Tahoma, sans-serif; font-size: 11px; background: white; table-layout: fixed; }
+        .win-table th { background: linear-gradient(to bottom, #F9FAFC, #E0E8F3); border-bottom: 1px solid #D0D0D0; border-right: 1px solid #C3D6EF; padding: 4px; text-align: left; font-weight: normal; color: #333; position: sticky; top: 0; z-index: 10; white-space: nowrap;}
+        .win-table td { border-bottom: 1px solid #EDEDED; border-right: 1px dotted #EDEDED; padding: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+        .win-row:hover td { background: #EFEFEF; }
+        .win-row.active td { background: #DFE8F6; color: #15428B; }
+        .win-label { display: inline-block; width: 110px; text-align: right; margin-right: 8px; color: #333; font-family: Tahoma, sans-serif; font-size: 11px; }
+        .win-fieldset { border: 1px solid #B5B8C8; padding: 8px; margin-bottom: 10px; background: white;}
+        .win-legend { font-weight: bold; color: #15428B; padding: 0 4px; }
+        .win-tab-container { display: flex; border-bottom: 1px solid #8DB2E3; background: #F0F4FA; padding-top: 4px; padding-left: 4px; }
+        .win-tab { padding: 4px 10px; margin-right: 2px; border: 1px solid #8DB2E3; border-bottom: none; background: #DEECFD; color: #15428B; cursor: pointer; border-top-left-radius: 3px; border-top-right-radius: 3px; font-weight: normal;}
+        .win-tab.active { background: white; padding-bottom: 5px; margin-bottom: -1px; border-bottom: 1px solid white; z-index: 1; font-weight: bold;}
+        .win-toolbar { background: linear-gradient(to bottom, #F8FAFC, #E6EEF8); border-bottom: 1px solid #99BBE8; padding: 2px; display: flex; align-items: center; gap: 2px; flex-wrap: wrap;}
+        .win-header-bg { background: linear-gradient(to bottom, #E0EAF6 0%, #C3D5ED 50%, #AEC5E5 51%, #99BBE8 100%); }
+
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .toast { animation: slideInRight 0.3s ease-out forwards; }
+        
+        /* CSS cho Rich Text Editor */
+        #art-content-editor { outline: none; }
+        #art-content-editor img { max-width: 100%; border-radius: 0px; margin: 10px auto; display: block; border: 1px solid #ccc; }
+        #art-content-editor a { color: #055699; text-decoration: underline; }
+    </style>
+</head>
+<body class="font-sans text-gray-800 text-sm overflow-x-hidden">
+
+    <!-- CLOUD SYNC LOADER -->
+    <div id="cloud-loader" class="fixed inset-0 bg-slate-900 z-[999] flex flex-col items-center justify-center text-white font-inter transition-opacity duration-500">
+        <i class="fa-solid fa-cloud-arrow-up text-5xl text-blue-500 mb-4 animate-bounce"></i>
+        <h2 class="text-xl font-bold">Đồng Bộ Đám Mây</h2>
+        <p class="text-slate-400 text-sm mt-2">Dữ liệu được lưu trực tuyến và liên thông các thiết bị</p>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 1. GIAO DIỆN WEBSITE (FRONTEND - CLASSIC)  -->
+    <!-- ========================================== -->
+    <div id="frontend-wrapper" class="max-w-[1200px] mx-auto bg-white shadow-xl min-h-screen relative flex flex-col transition-all duration-300">
+        
+        <!-- TOPBAR & BANNER -->
+        <div class="bg-gray-100 flex flex-col sm:flex-row justify-between items-center px-4 py-1 border-b border-gray-200 text-xs text-gray-600">
+            <div class="flex items-center gap-1.5">
+                <div id="real-time-clock" class="mb-2 sm:mb-0 font-medium">Đang tải ngày giờ...</div>
+                <a href="#" onclick="promptTimeEdit(event)" class="w-1.5 h-3 bg-gray-400 inline-block opacity-0 hover:opacity-50 transition cursor-pointer rounded-full" title="Hệ thống"></a>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="#" class="hover:text-linkBlue front-nav hidden md:block transition" data-view="home">Khối THCS</a>
+                <a href="#" class="hover:text-linkBlue font-bold text-orange-500 transition">RSS</a>
+                <a href="#" class="hover:text-linkBlue transition">EN</a>
+                <div class="relative flex items-center">
+                    <input type="text" id="front-search-input" placeholder="Từ khóa tìm..." class="border border-gray-300 px-2 py-1 outline-none focus:border-brandBlue text-xs w-32 md:w-48 transition">
+                    <button id="front-search-btn" class="bg-gray-200 border border-gray-300 border-l-0 px-2 py-1 text-gray-600 hover:bg-gray-300 transition"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="relative w-full h-[150px] md:h-[220px] bg-brandBlue overflow-hidden flex-shrink-0 cursor-pointer front-nav" data-view="home">
+            <img id="banner-img" alt="Banner" class="w-full h-full object-cover opacity-80" style="display: none;">
+            <div class="absolute top-0 left-0 w-full h-full bg-black/30"></div>
+            <div class="absolute bottom-4 left-6 text-white text-shadow-md flex items-center gap-3">
+                <img id="banner-logo" class="w-14 h-14 md:w-20 md:h-20 object-contain hidden bg-white/90 p-1 rounded shadow-lg" alt="Logo">
+                <div>
+                    <h1 id="banner-school-name" class="text-2xl md:text-3xl font-bold uppercase tracking-wide drop-shadow-lg">ĐANG TẢI...</h1>
+                    <p id="banner-slogan" class="text-md md:text-lg font-medium drop-shadow-md">Rèn Đức - Luyện Tài</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN NAVIGATION -->
+        <nav class="bg-brandBlue text-white shadow-md sticky top-0 z-40 flex-shrink-0 border-b-2 border-brandRed">
+            <ul id="frontend-main-nav" class="flex flex-wrap text-sm font-bold uppercase">
+                <!-- Nạp JS -->
+            </ul>
+        </nav>
+
+        <!-- MARQUEE -->
+        <div class="bg-white border-b border-gray-200 px-4 py-1.5 flex items-center shadow-sm text-[13px] flex-shrink-0">
+            <div class="text-brandRed mr-3 shrink-0 flex items-center font-bold">
+                <i class="fa-solid fa-volume-high animate-pulse mr-1"></i> Thông báo:
+            </div>
+            <marquee id="marquee-text" class="font-bold text-brandRed w-full" scrollamount="5" onmouseover="this.stop()" onmouseout="this.start()">
+                Đang tải thông báo...
+            </marquee>
+        </div>
+
+        <!-- MAIN CONTENT AREA -->
+        <div class="p-4 flex flex-col md:flex-row gap-6 flex-grow">
+            <!-- CỘT TRÁI -->
+            <div id="frontend-left-column" class="w-full md:w-[70%]">
+                <!-- Nội dung Javascript đổ vào -->
+            </div>
+
+            <!-- CỘT PHẢI -->
+            <div class="w-full md:w-[30%] flex flex-col gap-4 flex-shrink-0">
+                <a id="sidebar-banner" href="#" class="block bg-[#eef2f5] border border-gray-300 p-3 text-center hover:bg-gray-200 transition" target="_blank" style="display: none;">
+                    <h3 id="sidebar-banner-title" class="font-bold text-brandRed uppercase text-sm mb-2">...</h3>
+                    <img id="sidebar-banner-img" class="w-full h-auto object-cover border border-gray-300 shadow-sm" alt="Banner">
+                </a>
+
+                <div class="border border-gray-200 p-3 bg-bgOffWhite">
+                    <h3 class="font-bold text-gray-700 text-[13px] mb-2 uppercase border-b border-gray-300 pb-1">Liên Kết Website</h3>
+                    <select id="sidebar-links" class="w-full border border-gray-300 p-1.5 text-xs outline-none focus:border-brandBlue mb-4 transition" onchange="if(this.value) window.open(this.value, '_blank')">
+                        <option value="">Lựa chọn website...</option>
+                    </select>
+                </div>
+
+                <div class="border border-gray-200">
+                    <h3 class="bg-gray-100 border-b border-gray-200 text-brandRed font-bold px-3 py-2 uppercase text-[13px]">Video Tiêu Điểm</h3>
+                    <div class="p-3 bg-white" id="sidebar-video-container">
+                        <!-- JS load -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="bg-white border-t border-gray-200 p-6 flex flex-col md:flex-row items-center gap-4 text-[13px] text-gray-700 flex-shrink-0 mt-auto w-full">
+            <div class="w-full">
+                <h2 id="footer-school-name" class="font-bold text-[15px] uppercase text-brandBlue mb-2">ĐANG TẢI...</h2>
+                <p id="footer-address"><i class="fa-solid fa-location-dot w-4 text-brandRed"></i> Địa chỉ: ...</p>
+                <p id="footer-phone"><i class="fa-solid fa-phone w-4 text-brandRed"></i> Điện thoại: ...</p>
+                <p id="footer-email"><i class="fa-solid fa-envelope w-4 text-brandRed"></i> Email: ...</p>
+                <div class="mt-2 text-gray-500 flex items-center gap-2">
+                    <a href="#" onclick="openAdmin(event)" class="w-1.5 h-4 bg-brandBlue inline-block opacity-30 hover:opacity-100 transition cursor-pointer" title="Hệ thống quản trị"></a>
+                    <span id="footer-copyright">&copy; Bản quyền thuộc trường</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- 2. GIAO DIỆN QUẢN TRỊ (CLASSIC SOFTWARE)   -->
+    <!-- ========================================== -->
+    <div id="admin-container" class="hidden fixed inset-0 z-[150] bg-[#DFE8F6] h-screen overflow-hidden flex flex-col font-tahoma text-[11px] win-font">
+        <!-- Title Bar -->
+        <div class="win-header-bg flex justify-between items-center px-2 py-1 border-b border-[#99BBE8] shrink-0">
+            <div class="flex items-center gap-2">
+                <img src="https://cdn-icons-png.flaticon.com/16/999/999166.png" class="w-3.5 h-3.5" onerror="this.style.display='none'">
+                <span class="font-bold text-[#15428B] text-[11px] drop-shadow-sm" id="ext-admin-title">Hệ Thống Quản Trị Và Quản Lí Nội Dung</span>
+            </div>
+            <div class="flex gap-1">
+                <div class="w-4 h-4 bg-white/40 border border-[#99BBE8] rounded-sm flex items-center justify-center cursor-pointer hover:bg-white text-xs font-bold text-[#15428B]">-</div>
+                <div class="w-4 h-4 bg-white/40 border border-[#99BBE8] rounded-sm flex items-center justify-center cursor-pointer hover:bg-white text-xs font-bold text-[#15428B]">□</div>
+                <div class="w-4 h-4 bg-[#c84040] border border-[#99BBE8] text-white rounded-sm flex items-center justify-center cursor-pointer hover:bg-red-600 text-xs font-bold" onclick="handleLogout()">X</div>
+            </div>
+        </div>
+
+        <!-- Menu Bar -->
+        <div class="bg-[#F0F4FA] border-b border-[#99BBE8] flex px-1 py-0.5 gap-1 text-[#15428B] text-[11px] shrink-0">
+            <div class="px-2 py-1 hover:bg-[#DFE8F6] border border-transparent hover:border-[#99BBE8] cursor-pointer rounded-sm flex items-center gap-1" onclick="switchView('dashboard')"><i class="fa fa-dashboard text-gray-500"></i> Bảng điều khiển</div>
+            <div class="px-2 py-1 hover:bg-[#DFE8F6] border border-transparent hover:border-[#99BBE8] cursor-pointer rounded-sm flex items-center gap-1" onclick="switchView('articles')"><i class="fa fa-newspaper-o text-blue-500"></i> Quản lý Tin tức</div>
+            <div class="px-2 py-1 hover:bg-[#DFE8F6] border border-transparent hover:border-[#99BBE8] cursor-pointer rounded-sm flex items-center gap-1" onclick="switchView('categories')"><i class="fa fa-folder-open-o text-yellow-600"></i> Chuyên mục</div>
+            <div class="px-2 py-1 hover:bg-[#DFE8F6] border border-transparent hover:border-[#99BBE8] cursor-pointer rounded-sm flex items-center gap-1" onclick="switchView('videos')"><i class="fa fa-youtube-play text-red-500"></i> Tài nguyên Video</div>
+            <div class="px-2 py-1 hover:bg-[#DFE8F6] border border-transparent hover:border-[#99BBE8] cursor-pointer rounded-sm flex items-center gap-1" onclick="switchView('info')" id="menu-info"><i class="fa fa-cog text-gray-600"></i> Cấu hình HT</div>
+            <div class="px-2 py-1 hover:bg-[#DFE8F6] border border-transparent hover:border-[#99BBE8] cursor-pointer rounded-sm flex items-center gap-1" onclick="switchView('users')" id="menu-users"><i class="fa fa-users text-purple-500"></i> Quản trị/Cán bộ</div>
+            <div class="px-2 py-1 hover:bg-[#DFE8F6] border border-transparent hover:border-[#99BBE8] cursor-pointer rounded-sm flex items-center gap-1 hidden" onclick="switchView('logs')" id="menu-logs"><i class="fa fa-history text-orange-600"></i> Nhật ký HT</div>
+            <div class="px-2 py-1 hover:bg-[#fde8e8] border border-transparent hover:border-[#f8b4b4] cursor-pointer rounded-sm flex items-center gap-1 ml-auto text-red-600 font-bold" onclick="handleLogout()"><i class="fa fa-sign-out"></i> Thoát CMS</div>
+        </div>
+
+        <!-- Main Content -->
+        <div id="admin-main-content" class="flex-1 flex overflow-hidden bg-[#DFE8F6]">
+            <!-- Render JS -->
+        </div>
+
+        <!-- Status Bar -->
+        <div class="h-6 bg-[#DFE8F6] border-t border-[#99BBE8] flex items-center px-2 justify-between text-[#333] text-[10px] shrink-0">
+            <div class="flex items-center gap-4">
+                <span><i class="fa-solid fa-check-circle text-green-600 mr-1"></i> Trạng thái: SS (Sẵn sàng)</span>
+                <div class="group relative flex items-center gap-1">
+                    <span>User đăng nhập: <b id="admin-user-name-display" class="text-[#15428B] cursor-pointer hover:underline">Admin</b> (<span id="admin-user-role-display">...</span>)</span>
+                    <i class="fa-solid fa-caret-down text-[10px] text-[#15428B] ml-1 cursor-pointer"></i>
+                    <!-- Dropdown Menu -->
+                    <div class="absolute bottom-full left-1/2 mb-1 w-48 bg-white border border-[#99BBE8] rounded-sm shadow-lg py-1 hidden group-hover:block z-50">
+                        <a href="#" onclick="openChangePasswordModal()" class="block px-4 py-2 text-[11px] text-[#15428B] hover:bg-[#DFE8F6] font-bold"><i class="fa-solid fa-key mr-2 text-yellow-600"></i> ĐỔI MẬT KHẨU</a>
+                        <a href="#" onclick="handleLogout()" class="block px-4 py-2 text-[11px] text-red-600 hover:bg-red-50 font-bold border-t border-gray-200"><i class="fa-solid fa-power-off mr-2"></i> THOÁT ĐĂNG NHẬP</a>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="admin-top-clock">...</span>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- MÀN HÌNH ĐĂNG NHẬP & MODALS                -->
+    <!-- ========================================== -->
+    <div id="login-screen" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex flex-col items-center justify-center z-[200] hidden font-sans">
+        <!-- Nút đóng -->
+        <button onclick="document.getElementById('login-screen').classList.add('hidden')" class="absolute top-4 right-4 text-white/50 hover:text-white transition"><i class="fa-solid fa-xmark text-3xl"></i></button>
+
+        <!-- Login Box -->
+        <div class="bg-white w-full max-w-md rounded shadow-2xl overflow-hidden border-t-4 border-brandRed mt-[-50px]">
+            <!-- Header -->
+            <div class="bg-brandBlue p-5 text-center relative border-b border-[#003661]">
+                <h1 class="text-base font-bold text-white uppercase tracking-wider">Hệ Thống Quản Trị Và Quản Lí Nội Dung</h1>
+                <p class="text-[11px] text-blue-200 mt-1 uppercase">Cổng thông tin điện tử cơ sở</p>
+            </div>
+            
+            <!-- Body -->
+            <div class="p-6 bg-[#f4f7f9]">
+                <form id="login-form" onsubmit="handleLogin(event)">
+                    <div class="mb-4">
+                        <label class="block text-[12px] font-bold text-gray-700 mb-1">Tên đăng nhập / Email:</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-user absolute left-3 top-2.5 text-gray-400 text-sm"></i>
+                            <input type="text" id="username" class="w-full border border-gray-300 pl-9 pr-3 py-2 text-[13px] text-gray-800 outline-none focus:border-brandBlue focus:ring-1 focus:ring-brandBlue rounded-[2px] transition bg-white" placeholder="Nhập tài khoản quản trị" required>
+                        </div>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-[12px] font-bold text-gray-700 mb-1">Mật khẩu bảo mật:</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-3 top-2.5 text-gray-400 text-sm"></i>
+                            <input type="password" id="password" class="w-full border border-gray-300 pl-9 pr-3 py-2 text-[13px] text-gray-800 outline-none focus:border-brandBlue focus:ring-1 focus:ring-brandBlue rounded-[2px] transition bg-white" placeholder="Nhập mật khẩu" required>
+                        </div>
+                    </div>
+                    
+                    <div id="login-error" class="bg-[#fde8e8] border border-[#f8b4b4] text-[#c81e1e] text-xs p-2 mb-4 hidden items-center justify-center gap-1 font-bold rounded-[2px] text-center">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Thông tin đăng nhập không hợp lệ!
+                    </div>
+
+                    <button type="submit" class="w-full bg-brandBlue hover:bg-[#003661] text-white py-2.5 text-[13px] font-bold rounded-[2px] transition uppercase flex items-center justify-center gap-2 border border-[#003661]">
+                        <i class="fa-solid fa-right-to-bracket"></i> Xác nhận truy cập
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Footer -->
+            <div class="bg-gray-200 text-center text-[11px] text-gray-500 py-3 border-t border-gray-300">
+                Khu vực nội bộ dành riêng cho Cán bộ & Nhân viên
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Form Chung Của Admin -->
+    <div id="form-modal" class="fixed inset-0 bg-black/60 z-[250] hidden flex items-center justify-center p-4 sm:p-6 font-sans">
+        <div class="bg-white w-full max-w-5xl max-h-[95vh] flex flex-col shadow-[0_5px_15px_rgba(0,0,0,0.5)] rounded-[2px] overflow-hidden">
+            <div class="bg-brandBlue px-4 py-3 flex justify-between items-center border-b-2 border-brandRed text-white">
+                <h2 id="modal-title" class="font-bold text-[14px] uppercase flex items-center gap-2 text-white">Tiêu đề Modal</h2>
+                <button onclick="closeModal()" class="text-white hover:text-red-300 transition"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-4 md:p-6 overflow-y-auto flex-1 bg-[#eef2f5] custom-scrollbar" id="modal-body"></div>
+            <div class="bg-gray-100 px-4 py-3 border-t border-gray-300 flex justify-end gap-3">
+                <button onclick="closeModal()" class="admin-btn admin-btn-default"><i class="fa-solid fa-ban"></i> Đóng Cửa Sổ</button>
+                <button id="modal-save-btn" class="admin-btn admin-btn-primary px-6"><i class="fa-solid fa-save"></i> Ghi Nhận Dữ Liệu</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed bottom-6 right-6 z-[9999] flex flex-col gap-2 pointer-events-none font-sans"></div>
+
+    <!-- ========================================== -->
+    <!-- KỊCH BẢN JAVASCRIPT                        -->
+    <!-- ========================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        let db, auth, dbUser;
+        let appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        window._CloudHelper = {
+            init: async function(inMemoryDB, defaultData, onReady) {
+                if (typeof __firebase_config === 'undefined') {
+                    onReady(false);
+                    return;
+                }
+                try {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+
+                    onAuthStateChanged(auth, async (user) => {
+                        if (user && !dbUser) {
+                            dbUser = user;
+                            await this.fetchAll(inMemoryDB, defaultData);
+                            onReady(true);
+                        }
+                    });
+                } catch(e) {
+                    console.error("Lỗi khởi tạo Firebase:", e);
+                    onReady(false);
+                }
+            },
+            fetchAll: async function(inMemoryDB, defaultData) {
+                for (const key of ['info', 'visits']) {
+                    try {
+                        const d = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'singletons', key));
+                        if (d.exists()) inMemoryDB[key] = d.data();
+                        else {
+                            inMemoryDB[key] = defaultData[key];
+                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'singletons', key), defaultData[key]);
+                        }
+                    } catch(e) { inMemoryDB[key] = defaultData[key]; }
+                }
+
+                for (const key of ['articles', 'categories', 'videos', 'users', 'logs']) {
+                    try {
+                        const snap = await getDocs(collection(db, 'artifacts', appId, 'public', 'data', key));
+                        if (!snap.empty) {
+                            let items = snap.docs.map(d => d.data());
+                            items.sort((a, b) => (a._index || 0) - (b._index || 0));
+                            items.forEach(it => delete it._index);
+                            inMemoryDB[key] = items;
+                        } else {
+                            inMemoryDB[key] = defaultData[key] || [];
+                            if (['users', 'categories', 'articles'].includes(key) && defaultData[key]) {
+                                await this.saveData(key, defaultData[key]);
+                            }
+                        }
+                    } catch(e) { inMemoryDB[key] = defaultData[key] || []; }
+                }
+            },
+            saveData: async function(key, data) {
+                if (!dbUser) return;
+                try {
+                    if (['articles', 'categories', 'videos', 'users', 'logs'].includes(key)) {
+                        const colRef = collection(db, 'artifacts', appId, 'public', 'data', key);
+                        const snap = await getDocs(colRef);
+                        const existingIds = snap.docs.map(d => d.id);
+                        
+                        const newIds = [];
+                        for (let i = 0; i < data.length; i++) {
+                            const item = {...data[i], _index: i}; 
+                            let docId = item.id || item.username;
+                            if (!docId) docId = key + '_' + i;
+                            docId = String(docId).replace(/\//g, '_');
+                            newIds.push(docId);
+                            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', key, docId), item);
+                        }
+
+                        for (const id of existingIds) {
+                            if (!newIds.includes(id)) {
+                                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', key, id));
+                            }
+                        }
+                    } else {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'singletons', key), data);
+                    }
+                } catch (e) { console.error("Lỗi đồng bộ Cloud:", e); }
+            }
+        };
+        window.dispatchEvent(new Event('CloudHelperReady'));
+    </script>
+    <script>
+        let inMemoryDB = {};
+        let isCloudActive = false;
+
+        // Khôi phục Hàm showToast bị thiếu
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const t = document.createElement('div');
+            t.className = 'toast bg-white border border-slate-200 text-slate-800 px-5 py-3 shadow-xl rounded-sm font-medium flex items-center gap-3 z-[9999]';
+            t.innerHTML = `<div class="w-6 h-6 rounded-full bg-green-100 text-green-600 flex items-center justify-center"><i class="fa-solid fa-check text-xs"></i></div> <span class="text-sm font-sans">${msg}</span>`; 
+            container.appendChild(t);
+            setTimeout(() => {
+                if(t.parentNode) t.parentNode.removeChild(t);
+            }, 3000);
+        }
+
+        // --- A. DỮ LIỆU & TIỆN ÍCH ---
+        function getToday() {
+            const d = new Date();
+            return `${d.getDate().toString().padStart(2,'0')}/${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getFullYear()}`;
+        }
+
+        function timeAgo(ts) {
+            const seconds = Math.floor((Date.now() - ts) / 1000);
+            if (seconds < 60) return "Vừa xong";
+            const minutes = Math.floor(seconds / 60);
+            if (minutes < 60) return `${minutes} phút trước`;
+            const hours = Math.floor(minutes / 60);
+            if (hours < 24) return `${hours} giờ trước`;
+            const days = Math.floor(hours / 24);
+            return `${days} ngày trước`;
+        }
+
+        function generateDefaultVisits() {
+            let v = { total: 12450, daily: {} };
+            for(let i=6; i>=0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const dateStr = `${d.getDate().toString().padStart(2,'0')}/${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getFullYear()}`;
+                v.daily[dateStr] = Math.floor(Math.random() * 400) + 150; 
+            }
+            return v;
+        }
+
+        const defaultData = {
+            users: [
+                { id: "u1", username: "hethong.quanly", password: "HeThong@QuanLy#01", role: "Owner", name: "Chủ Sở Hữu" },
+                { id: "u2", username: "hieutruong", password: "123", role: "Head", name: "Ban Giám Hiệu" },
+                { id: "u3", username: "admin", password: "123", role: "Admin", name: "Quản Trị Viên" },
+                { id: "u4", username: "mod", password: "123", role: "Moderator", name: "Biên Tập Viên" }
+            ],
+            categories: [
+                { id: "GioiThieu", name: "Giới thiệu", showInMenu: true },
+                { id: "LichCongTac", name: "Lịch công tác tuần", showInMenu: true },
+                { id: "ChuyenMon", name: "Tổ chuyên môn", showInMenu: true },
+                { id: "DoanThe", name: "Đoàn thể - Phòng ban", showInMenu: true },
+                { id: "CongKhai", name: "Công khai giáo dục", showInMenu: true },
+                { id: "TuyenSinh", name: "Thông tin Tuyển sinh", showInMenu: true },
+                { id: "TinTuc", name: "Tin tức - Sự kiện", showInMenu: false },
+                { id: "HoatDong", name: "Hoạt động - Sự kiện", showInMenu: false },
+                { id: "ThongBao", name: "Thông báo chung", showInMenu: false }
+            ],
+            articles: [
+                { id: "1", title: "Tuyên dương học sinh đạt giải Nhất kỳ thi Học sinh giỏi", date: "07/04/2026", author: "Ban Giám Hiệu", cat: "TinTuc", img: "https://images.unsplash.com/photo-1509062522246-3755977927d7?q=80&w=600", status: "published", content: "<p>Nhà trường biểu dương các em học sinh đã có thành tích xuất sắc trong kỳ thi chọn HSG cấp Tỉnh vừa qua.</p>", gallery: [] },
+                { id: "2", title: "Thông báo nghỉ lễ Giỗ tổ Hùng Vương", date: "07/04/2026", author: "Văn phòng", cat: "ThongBao", img: "", status: "published", content: "<p>Thực hiện kế hoạch của Sở GD&ĐT, nhà trường thông báo lịch nghỉ lễ Giỗ tổ Hùng Vương (10/3 Âm lịch) đến toàn thể Giáo viên, nhân viên và học sinh.</p>" },
+                { id: "101", title: "Công khai tài chính năm học", date: "01/04/2026", author: "Kế toán", cat: "CongKhai", img: "", status: "published", content: "<p>Bản báo cáo công khai tài chính chi tiết theo thông tư của Bộ tài chính.</p>" }
+            ],
+            videos: [
+                { id: "v1", title: "Phóng sự: Hoạt động trải nghiệm hướng nghiệp", url: "https://www.youtube.com/embed/lxV1PjM_KkE" }
+            ],
+            info: {
+                schoolName: "TRƯỜNG TRUNG HỌC CƠ SỞ VÕ THỊ CẦM",
+                slogan: "Rèn Đức - Luyện Tài",
+                address: "Lê Quang Định, Hoà Lộc, Tân Thành Bình, Vĩnh Long",
+                email: "c2vothicam.vinhlong@moet.edu.vn",
+                phone: "(Đang cập nhật)",
+                logoImg: "",
+                bannerImg: "https://images.unsplash.com/photo-1577896851231-70ef18881754?q=80&w=2000",
+                sidebarImg: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=400",
+                sidebarBannerTitle: "THÔNG TIN TUYỂN SINH",
+                sidebarBannerLink: "",
+                marqueeText: "Website hiện đang trong giai đoạn thử nghiệm và còn trong quá trình hoàn thiện. Đây là sản phẩm thuộc dự án Thanh thiếu niên sáng tạo (THNST), được xây dựng với mục đích học tập và trải nghiệm.",
+                weblinks: "Bộ Giáo dục và Đào tạo | https://moet.gov.vn/\nSở GD&ĐT Vĩnh Long | https://vinhlong.edu.vn/",
+                themeBlue: "#004b87",
+                themeRed: "#b91c1c"
+            },
+            visits: generateDefaultVisits(),
+            logs: [
+                { action: "Hệ thống đã được khởi tạo thành công.", user: "Server", time: Date.now() - 3600000, type: "green" }
+            ]
+        };
+
+        function getData(key) {
+            if (isCloudActive && inMemoryDB[key] !== undefined) {
+                return JSON.parse(JSON.stringify(inMemoryDB[key]));
+            }
+            try {
+                const data = localStorage.getItem('appData_' + key);
+                return data ? JSON.parse(data) : defaultData[key] || [];
+            } catch (e) { return defaultData[key] || []; }
+        }
+
+        function saveData(key, data) {
+            if (isCloudActive) {
+                inMemoryDB[key] = JSON.parse(JSON.stringify(data));
+                window._CloudHelper.saveData(key, data);
+            } else {
+                try {
+                    localStorage.setItem('appData_' + key, JSON.stringify(data));
+                } catch (e) {
+                    alert("LỖI: Ảnh quá nặng khiến bộ nhớ đầy! Vui lòng dùng URL ảnh trên mạng thay vì tải trực tiếp.");
+                }
+            }
+        }
+
+        function applyTheme() {
+            const info = getData('info');
+            document.documentElement.style.setProperty('--color-brand-blue', info.themeBlue || '#004b87');
+            document.documentElement.style.setProperty('--color-brand-red', info.themeRed || '#b91c1c');
+        }
+        applyTheme();
+
+        function addLog(action, type = 'blue') {
+            let logs = getData('logs');
+            const currentUser = JSON.parse(sessionStorage.getItem('loggedInUser'));
+            const userName = currentUser ? currentUser.name : 'Khách';
+            logs.unshift({ action, user: userName, time: Date.now(), type });
+            if(logs.length > 100) logs.pop(); 
+            saveData('logs', logs);
+        }
+
+        function initStorage() {
+            if (!localStorage.getItem('appData_users')) saveData('users', defaultData.users);
+            if (!localStorage.getItem('appData_visits')) saveData('visits', defaultData.visits);
+            if (!localStorage.getItem('appData_logs')) saveData('logs', defaultData.logs);
+            
+            let cats = localStorage.getItem('appData_categories');
+            if (!cats) saveData('categories', defaultData.categories);
+            else {
+                let parsedCats = JSON.parse(cats);
+                let isCatsDirty = false;
+                if (!parsedCats.find(c => c.id === 'ThongBao')) {
+                    parsedCats.push({ id: "ThongBao", name: "Thông báo chung", showInMenu: false });
+                    isCatsDirty = true;
+                }
+                const kiemDinhIndex = parsedCats.findIndex(c => c.id === 'KiemDinh');
+                if (kiemDinhIndex !== -1) {
+                    parsedCats[kiemDinhIndex] = { id: "TuyenSinh", name: "Thông tin Tuyển sinh", showInMenu: true };
+                    isCatsDirty = true;
+                }
+                if (isCatsDirty) saveData('categories', parsedCats);
+            }
+
+            if (!localStorage.getItem('appData_articles')) saveData('articles', defaultData.articles);
+            else {
+                let arts = JSON.parse(localStorage.getItem('appData_articles'));
+                let isArtDirty = false;
+                arts.forEach(a => {
+                    if (a.cat === 'KiemDinh') { a.cat = 'TuyenSinh'; isArtDirty = true; }
+                    if (!a.status) { a.status = 'published'; isArtDirty = true; } 
+                });
+                if (isArtDirty) saveData('articles', arts);
+            }
+            
+            if (!localStorage.getItem('appData_videos')) saveData('videos', defaultData.videos);
+            
+            let info = localStorage.getItem('appData_info');
+            if (!info) saveData('info', defaultData.info);
+            else {
+                let parsedInfo = JSON.parse(info);
+                let isDirty = false;
+                if (parsedInfo.slogan === undefined) { parsedInfo.slogan = defaultData.info.slogan; isDirty = true; }
+                if (parsedInfo.logoImg === undefined) { parsedInfo.logoImg = defaultData.info.logoImg; isDirty = true; }
+                if (parsedInfo.sidebarImg === undefined) {
+                    parsedInfo.sidebarImg = parsedInfo.kiemDinhImg !== undefined ? parsedInfo.kiemDinhImg : defaultData.info.sidebarImg;
+                    delete parsedInfo.kiemDinhImg;
+                    isDirty = true;
+                }
+                if (parsedInfo.sidebarBannerTitle === undefined || parsedInfo.sidebarBannerTitle === 'Kiểm Định Giáo Dục') { 
+                    parsedInfo.sidebarBannerTitle = defaultData.info.sidebarBannerTitle; isDirty = true; 
+                }
+                if (parsedInfo.sidebarBannerLink === undefined) { parsedInfo.sidebarBannerLink = defaultData.info.sidebarBannerLink; isDirty = true; }
+                if (parsedInfo.weblinks === undefined) { parsedInfo.weblinks = defaultData.info.weblinks; isDirty = true; }
+                if (parsedInfo.themeBlue === undefined) { parsedInfo.themeBlue = defaultData.info.themeBlue; isDirty = true; }
+                if (parsedInfo.themeRed === undefined) { parsedInfo.themeRed = defaultData.info.themeRed; isDirty = true; }
+                if (isDirty) saveData('info', parsedInfo);
+            }
+        }
+
+        const setElText = (id, text) => { const el = document.getElementById(id); if (el) el.innerText = text || ''; };
+        const setElHTML = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html || ''; };
+
+        // --- B. FRONTEND (CLASSIC RENDER) ---
+        let frontDatabase = { articles: [] };
+        let frontSliderImages = [];
+        let frontSliderInterval;
+        let frontCurrentSlide = 0;
+        const frontendLeftColumn = document.getElementById('frontend-left-column');
+
+        function syncDataToFrontend() {
+            const infoData = getData('info');
+            document.title = (infoData.schoolName || "Trang chủ") + " | Cổng Thông Tin Điện Tử";
+            
+            setElText('banner-school-name', infoData.schoolName);
+            setElText('banner-slogan', infoData.slogan);
+            setElText('footer-school-name', infoData.schoolName);
+            setElText('admin-sidebar-schoolname', infoData.schoolName); 
+            
+            const bannerImgEl = document.getElementById('banner-img');
+            if (bannerImgEl) {
+                if (infoData.bannerImg) {
+                    bannerImgEl.style.display = 'block';
+                    bannerImgEl.onerror = () => bannerImgEl.style.display = 'none';
+                    bannerImgEl.src = infoData.bannerImg;
+                } else {
+                    bannerImgEl.style.display = 'none';
+                }
+            }
+            
+            const bannerLogoEl = document.getElementById('banner-logo');
+            const loginLogoEl = document.getElementById('login-logo-img');
+            const loginIconEl = document.getElementById('login-icon');
+            
+            if (infoData.logoImg && infoData.logoImg.trim() !== '') {
+                if (bannerLogoEl) {
+                    bannerLogoEl.classList.remove('hidden');
+                    bannerLogoEl.onerror = () => bannerLogoEl.classList.add('hidden');
+                    bannerLogoEl.src = infoData.logoImg;
+                }
+                if (loginLogoEl) {
+                    loginLogoEl.classList.remove('hidden');
+                    loginLogoEl.onerror = () => loginLogoEl.classList.add('hidden');
+                    loginLogoEl.src = infoData.logoImg;
+                }
+                if (loginIconEl) loginIconEl.classList.add('hidden');
+            } else {
+                if (bannerLogoEl) bannerLogoEl.classList.add('hidden');
+                if (loginLogoEl) loginLogoEl.classList.add('hidden');
+                if (loginIconEl) loginIconEl.classList.remove('hidden');
+            }
+            
+            setElHTML('footer-address', `<i class="fa-solid fa-location-dot w-4 text-brandRed"></i> Địa chỉ: ${infoData.address || ''}`);
+            setElHTML('footer-phone', `<i class="fa-solid fa-phone w-4 text-brandRed"></i> Điện thoại: <i>${infoData.phone || ''}</i>`);
+            setElHTML('footer-email', `<i class="fa-solid fa-envelope w-4 text-brandRed"></i> Email: ${infoData.email || ''}`);
+            setElHTML('footer-copyright', `&copy; Bản quyền thuộc ${infoData.schoolName || ''}`);
+
+            const sidebarBanner = document.getElementById('sidebar-banner');
+            if (sidebarBanner) {
+                if (infoData.sidebarImg && infoData.sidebarImg.trim() !== '') {
+                    sidebarBanner.style.display = 'block';
+                    setElText('sidebar-banner-title', infoData.sidebarBannerTitle || 'Banner Cột Phải');
+                    const imgEl = document.getElementById('sidebar-banner-img');
+                    if (imgEl) {
+                        imgEl.onerror = () => sidebarBanner.style.display = 'none';
+                        imgEl.src = infoData.sidebarImg;
+                    }
+                    sidebarBanner.href = infoData.sidebarBannerLink || '#';
+                    if (sidebarBanner.href === '#') sidebarBanner.removeAttribute('target'); else sidebarBanner.setAttribute('target', '_blank');
+                } else {
+                    sidebarBanner.style.display = 'none';
+                }
+            }
+
+            setElText('marquee-text', infoData.marqueeText);
+
+            const linksStr = infoData.weblinks || "";
+            const linksArr = linksStr.split('\n').filter(l => l.includes('|'));
+            const selectEl = document.getElementById('sidebar-links');
+            if(selectEl) {
+                selectEl.innerHTML = '<option value="">Lựa chọn website...</option>' + 
+                    linksArr.map(l => {
+                        const parts = l.split('|');
+                        return `<option value="${parts[1]?.trim() || ''}">${parts[0]?.trim() || ''}</option>`;
+                    }).join('');
+            }
+
+            const categoriesData = getData('categories');
+            const navUl = document.getElementById('frontend-main-nav');
+            if (navUl) {
+                let navHTML = `<li><a href="#" class="block px-4 py-3 hover:bg-black/20 border-r border-black/10 front-nav transition" data-view="home" title="Trang chủ"><i class="fa-solid fa-house"></i></a></li>`;
+                categoriesData.filter(c => c.showInMenu).forEach(c => {
+                    navHTML += `<li><a href="#" class="block px-4 py-3 hover:bg-black/20 border-r border-black/10 front-nav transition" data-view="category" data-cat="${c.id}">${c.name}</a></li>`;
+                });
+                navUl.innerHTML = navHTML;
+            }
+
+            const videosData = getData('videos');
+            const videoContainer = document.getElementById('sidebar-video-container');
+            if (videosData.length > 0 && videoContainer) {
+                const vid = videosData[0];
+                let vidUrl = vid.url;
+                if (vidUrl.includes('youtube.com/watch?v=')) {
+                    try { vidUrl = 'https://www.youtube.com/embed/' + new URLSearchParams(vidUrl.split('?')[1]).get('v'); } catch(e){}
+                } else if (vidUrl.includes('youtu.be/')) {
+                    vidUrl = 'https://www.youtube.com/embed/' + vidUrl.split('youtu.be/')[1].split('?')[0];
+                }
+                
+                if (vid.img) {
+                    videoContainer.innerHTML = `
+                        <div class="relative w-full h-44 rounded border border-gray-200 overflow-hidden group cursor-pointer" onclick="this.innerHTML='<iframe class=\\'w-full h-full\\' src=\\'${vidUrl}?autoplay=1\\' frameborder=\\'0\\' allow=\\'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture\\' allowfullscreen></iframe>'">
+                            <img src="${vid.img}" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-black/40 flex items-center justify-center group-hover:bg-black/20 transition"><i class="fa-brands fa-youtube text-5xl text-red-600 drop-shadow-md"></i></div>
+                        </div>
+                        <p class="text-xs text-gray-600 mt-2 text-center font-medium leading-relaxed">${vid.title}</p>
+                    `;
+                } else {
+                    videoContainer.innerHTML = `<iframe class="w-full h-44 rounded border border-gray-200" src="${vidUrl}" frameborder="0" allowfullscreen></iframe><p class="text-xs text-gray-600 mt-2 text-center font-medium leading-relaxed">${vid.title}</p>`;
+                }
+            } else if (videoContainer) {
+                videoContainer.innerHTML = '<p class="text-sm text-gray-500 italic text-center py-4">Chưa có video nào.</p>';
+            }
+
+            const articlesData = getData('articles');
+            frontDatabase.articles = [...articlesData].filter(a => a.status !== 'draft').reverse();
+            const imgs = frontDatabase.articles.filter(a => a.img && a.img.trim() !== '').slice(0, 3);
+            frontSliderImages = imgs.map(a => ({ id: a.id, src: a.img, title: a.title }));
+        }
+
+        function renderFrontHome() {
+            const articles = frontDatabase.articles;
+            let tinMoiHTML = articles.slice(0, 5).map(a => `
+                <a href="#" class="block hover:bg-gray-50 pb-2 border-b border-gray-100 last:border-0 front-nav transition" data-view="article" data-id="${a.id}">
+                    <h3 class="text-linkBlue font-medium leading-snug line-clamp-2">${a.title}</h3>
+                    <span class="text-[11px] text-gray-500">${a.date}</span>
+                </a>
+            `).join('') || '<div class="text-gray-500 text-sm">Đang cập nhật...</div>';
+
+            let tinTucHTML = articles.filter(a => a.img && ['TinTuc', 'HoatDong'].includes(a.cat)).slice(0, 4).map(a => `
+                <div class="flex gap-3 cursor-pointer front-nav group" data-view="article" data-id="${a.id}">
+                    <img src="${a.img}" class="w-24 h-20 object-cover border border-gray-200 p-0.5 group-hover:opacity-80 transition" onerror="this.style.display='none'">
+                    <div>
+                        <h3 class="font-medium text-linkBlue group-hover:underline line-clamp-2 mb-1 text-[13px] transition">${a.title}</h3>
+                        <div class="text-xs text-gray-500">${a.date}</div>
+                    </div>
+                </div>
+            `).join('') || '<div class="text-gray-500 text-sm col-span-2">Chưa có bài viết kèm hình ảnh...</div>';
+
+            let thongBaoHTML = articles.filter(a => ['ThongBao', 'CongKhai', 'LichCongTac'].includes(a.cat)).slice(0, 6).map(a => `
+                <div class="flex gap-2 items-start border-b border-gray-100 pb-2 group">
+                    <i class="fa-solid fa-caret-right text-brandRed mt-1 text-xs transition-transform group-hover:translate-x-1"></i>
+                    <a href="#" class="text-gray-800 group-hover:text-linkBlue font-medium text-[13px] front-nav transition" data-view="article" data-id="${a.id}">${a.title}</a>
+                </div>
+            `).join('') || '<div class="text-gray-500 text-[13px] italic col-span-2">Chưa có thông báo nào.</div>';
+
+            if(frontendLeftColumn) frontendLeftColumn.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 fade-enter">
+                    <div class="border border-gray-200 p-1 relative group cursor-pointer front-nav slider-container" data-view="article" data-id="${frontSliderImages[0]?.id || ''}">
+                        <img id="front-slider-img" src="${frontSliderImages[0]?.src || ''}" onerror="this.src='https://via.placeholder.com/600x400?text=Trường+Học'" class="w-full h-[220px] object-cover transition duration-500">
+                        <div id="front-slider-title" class="absolute bottom-1 left-1 right-1 bg-black/70 text-white p-2 text-sm font-bold line-clamp-2 transition duration-500">
+                            ${frontSliderImages[0]?.title || 'Đang cập nhật'}
+                        </div>
+                    </div>
+                    <div class="border border-gray-200 flex flex-col">
+                        <div class="bg-gray-100 font-bold text-brandRed px-3 py-2 border-b border-gray-200 uppercase">Tin mới nhất</div>
+                        <div class="p-3 h-[180px] overflow-y-auto custom-scrollbar flex flex-col gap-3">${tinMoiHTML}</div>
+                    </div>
+                </div>
+                <div class="mb-6 fade-enter">
+                    <div class="module-header flex items-end mb-4"><h2 class="bg-brandRed text-white px-3 py-1.5 font-bold uppercase text-[13px]">Tin Tức - Sự Kiện</h2></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${tinTucHTML}</div>
+                </div>
+                <div class="mb-6 fade-enter">
+                    <div class="module-header flex items-end mb-4 gap-y-2"><h2 class="bg-brandRed text-white px-3 py-1.5 font-bold uppercase text-[13px]">Thông Báo Nhà Trường</h2></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">${thongBaoHTML}</div>
+                </div>
+            `;
+            startFrontSlider();
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function renderFrontArticle(id) {
+            stopFrontSlider();
+            const article = frontDatabase.articles.find(a => a.id === id) || { title: "Không tìm thấy", content: "<p>Bài viết không tồn tại hoặc đang là bản nháp.</p>", date: "", author: "", gallery: [] };
+            
+            let galleryHTML = '';
+            if (article.gallery && article.gallery.length > 0) {
+                galleryHTML = `
+                    <div class="mt-6 pt-4 border-t border-gray-200">
+                        <h3 class="font-bold text-brandBlue mb-4 uppercase text-[14px]"><i class="fa-solid fa-images mr-2"></i> Hình ảnh đính kèm</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            ${article.gallery.map(src => `<img src="${src}" class="w-full h-32 md:h-40 object-cover border border-gray-300 rounded shadow-sm hover:opacity-80 transition cursor-pointer" onclick="window.open('${src}', '_blank')">`).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if(frontendLeftColumn) frontendLeftColumn.innerHTML = `
+                <div class="fade-enter bg-white p-4 md:p-6 border border-gray-200">
+                    <div class="text-xs text-gray-500 mb-4 pb-2 border-b border-gray-100"><a href="#" class="hover:text-brandRed front-nav" data-view="home"><i class="fa-solid fa-house"></i> Trang chủ</a> &raquo; Chi tiết bản tin</div>
+                    <h1 class="text-xl md:text-2xl font-bold text-brandBlue mb-3 leading-snug">${article.title}</h1>
+                    <div class="flex items-center gap-4 text-xs text-gray-500 mb-6 bg-gray-50 p-2 rounded border border-gray-100">
+                        <span><i class="fa-regular fa-calendar text-brandRed mr-1"></i> ${article.date}</span>
+                        <span><i class="fa-solid fa-user-pen text-brandBlue mr-1"></i> ${article.author}</span>
+                    </div>
+                    <div class="text-[14px] text-gray-800 article-body">
+                        ${article.img ? `<img src="${article.img}" class="w-full max-h-[400px] object-cover mb-4 rounded border border-gray-100" onerror="this.style.display='none'">` : ''}
+                        ${article.content}
+                    </div>
+                    ${galleryHTML}
+                </div>
+            `;
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function renderFrontCategory(catId) {
+            stopFrontSlider();
+            const categories = getData('categories');
+            const catObj = categories.find(c => c.id === catId);
+            const catTitle = catObj ? catObj.name : 'Danh mục bài viết';
+            
+            const filtered = frontDatabase.articles.filter(a => a.cat === catId);
+            
+            let listHTML = filtered.map(a => `
+                <div class="flex gap-4 py-3 border-b border-gray-100 cursor-pointer front-nav hover:bg-gray-50 p-2 transition" data-view="article" data-id="${a.id}">
+                    ${a.img ? `<img src="${a.img}" class="w-32 h-24 object-cover border border-gray-200" onerror="this.style.display='none'">` : `<div class="w-32 h-24 bg-gray-200 flex items-center justify-center text-gray-400 text-xs">Không ảnh</div>`}
+                    <div class="flex-1">
+                        <h3 class="font-bold text-linkBlue hover:underline text-[14px] mb-1 leading-snug transition">${a.title}</h3>
+                        <p class="text-[11px] text-gray-500 mb-2"><i class="fa-regular fa-clock mr-1"></i> ${a.date}</p>
+                    </div>
+                </div>
+            `).join('') || `<div class="p-4 text-center text-gray-500">Chưa có bài viết.</div>`;
+
+            if(frontendLeftColumn) frontendLeftColumn.innerHTML = `
+                <div class="fade-enter bg-white border border-gray-200">
+                    <div class="module-header bg-gray-100 p-3"><h2 class="font-bold uppercase text-brandRed text-[15px]">${catTitle}</h2></div>
+                    <div class="p-4 flex flex-col">${listHTML}</div>
+                </div>
+            `;
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        document.getElementById('frontend-wrapper')?.addEventListener('click', function(e) {
+            const target = e.target.closest('.front-nav');
+            if(target) {
+                e.preventDefault();
+                const view = target.getAttribute('data-view');
+                if(view === 'home') renderFrontHome();
+                else if(view === 'article') renderFrontArticle(target.getAttribute('data-id'));
+                else if(view === 'category') renderFrontCategory(target.getAttribute('data-cat'));
+            }
+        });
+        
+        document.getElementById('front-search-input')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('front-search-btn')?.click();
+            }
+        });
+
+        document.getElementById('front-search-btn')?.addEventListener('click', () => {
+            const query = document.getElementById('front-search-input').value.toLowerCase().trim();
+            if(!query) return;
+            stopFrontSlider();
+            const results = frontDatabase.articles.filter(a => a.title.toLowerCase().includes(query));
+            let listHTML = results.map(a => `
+                <div class="py-3 border-b border-gray-100 cursor-pointer front-nav hover:bg-gray-50 px-2 transition" data-view="article" data-id="${a.id}">
+                    <h3 class="font-bold text-linkBlue hover:underline text-[14px] mb-1">${a.title}</h3>
+                    <p class="text-xs text-gray-500">${a.date}</p>
+                </div>
+            `).join('') || `<p class="p-4 text-brandRed font-medium">Không tìm thấy bản tin nào phù hợp.</p>`;
+            if(frontendLeftColumn) frontendLeftColumn.innerHTML = `<div class="fade-enter bg-white border border-gray-200"><div class="module-header bg-gray-100 p-3"><h2 class="font-bold text-brandRed">Tìm kiếm: "${query}"</h2></div><div class="p-4">${listHTML}</div></div>`;
+        });
+
+        function startFrontSlider() {
+            stopFrontSlider();
+            if(frontSliderImages.length < 2) return;
+            frontSliderInterval = setInterval(() => {
+                const imgEl = document.getElementById('front-slider-img');
+                const titleEl = document.getElementById('front-slider-title');
+                if(!imgEl || !titleEl) return;
+                
+                frontCurrentSlide = (frontCurrentSlide + 1) % frontSliderImages.length;
+                imgEl.style.opacity = '0.4'; 
+                titleEl.style.opacity = '0';
+                
+                setTimeout(() => {
+                    const currentImg = document.getElementById('front-slider-img');
+                    const currentTitle = document.getElementById('front-slider-title');
+                    if (currentImg && currentTitle && frontSliderImages[frontCurrentSlide]) {
+                        currentImg.src = frontSliderImages[frontCurrentSlide].src || '';
+                        currentTitle.innerText = frontSliderImages[frontCurrentSlide].title || '';
+                        currentImg.style.opacity = '1'; 
+                        currentTitle.style.opacity = '1';
+                    }
+                }, 300);
+            }, 4000);
+        }
+        function stopFrontSlider() { clearInterval(frontSliderInterval); }
+
+        setInterval(() => {
+            const offset = getData('info').timeOffset || 0;
+            const now = new Date(Date.now() + offset);
+            const clockEl = document.getElementById('real-time-clock');
+            if(clockEl) clockEl.innerText = `${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}/${now.getFullYear()} ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+            
+            const adminClockEl = document.getElementById('admin-top-clock');
+            if(adminClockEl) adminClockEl.innerHTML = `<i class="fa-regular fa-calendar mr-1.5"></i> ${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}/${now.getFullYear()} <span class="mx-2 text-slate-300">|</span> <i class="fa-regular fa-clock mr-1.5"></i> <span class="font-bold text-slate-700">${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}</span>`;
+        }, 1000);
+
+        function promptTimeEdit(e) {
+            if(e) e.preventDefault();
+            const pin = prompt("HỆ THỐNG ADMIN\nVui lòng nhập mã PIN cấu hình sâu:");
+            if (pin === "77777") {
+                openTimeEditForm();
+            } else if (pin !== null) {
+                alert("Mã PIN từ chối truy cập!");
+            }
+        }
+
+        function openTimeEditForm() {
+            const info = getData('info');
+            const currentOffset = info.timeOffset || 0;
+            const currentSimTime = new Date(Date.now() + currentOffset);
+            const tzoffset = currentSimTime.getTimezoneOffset() * 60000;
+            const localISOTime = (new Date(currentSimTime.getTime() - tzoffset)).toISOString().slice(0,16);
+
+            document.getElementById('modal-title').innerHTML = `<i class="fa-solid fa-stopwatch mr-2 text-brandBlue"></i> Giả Lập Thời Gian Hệ Thống`;
+            document.getElementById('modal-body').innerHTML = `
+                <div class="bg-white p-6 rounded-xl border border-slate-200">
+                    <div class="bg-amber-50 border border-amber-200 text-amber-800 p-4 mb-6 text-sm rounded-lg flex gap-3 shadow-sm">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-600 text-xl shrink-0 mt-0.5"></i> 
+                        <div><b>Cảnh báo kỹ thuật:</b> Công cụ này dùng để giả lập thời gian tương lai/quá khứ trên UI (chữ "Vừa xong", thời gian đăng bài). Nó không thay đổi giờ thực của máy chủ.</div>
+                    </div>
+                    <label class="block font-bold text-sm mb-2 text-slate-700">Chọn mốc thời gian muốn hiển thị:</label>
+                    <input type="datetime-local" id="sys-datetime" class="admin-input mb-6 !py-3" value="${localISOTime}">
+                    
+                    <div class="border-t border-slate-200 pt-5 mt-4">
+                        <button type="button" onclick="resetSystemTime()" class="w-full admin-btn bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300"><i class="fa-solid fa-rotate-left"></i> Khôi phục về Thời gian thực</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-save-btn').onclick = saveSystemTime;
+            document.getElementById('form-modal')?.classList.remove('hidden');
+            document.getElementById('form-modal')?.classList.add('flex');
+        }
+
+        function saveSystemTime() {
+            const dtInput = document.getElementById('sys-datetime').value;
+            if(!dtInput) return alert("Vui lòng chọn thời gian!");
+            const selectedTime = new Date(dtInput).getTime();
+            const realTime = Date.now();
+            const info = getData('info');
+            info.timeOffset = selectedTime - realTime;
+            saveData('info', info);
+            closeModal();
+            showToast('Đã áp dụng thời gian mô phỏng!');
+        }
+
+        function resetSystemTime() {
+            const info = getData('info');
+            info.timeOffset = 0;
+            saveData('info', info);
+            closeModal();
+            showToast('Đã khôi phục đồng hồ!');
+        }
+
+        // --- C. LOGIC QUẢN TRỊ (ADMIN) ---
+        function openAdmin(e) {
+            if(e) e.preventDefault();
+            stopFrontSlider();
+            
+            if (sessionStorage.getItem('isLoggedIn') === 'true') {
+                const user = JSON.parse(sessionStorage.getItem('loggedInUser'));
+                if (!user) {
+                    sessionStorage.removeItem('isLoggedIn');
+                    document.getElementById('login-screen')?.classList.remove('hidden');
+                    return;
+                }
+
+                document.getElementById('frontend-wrapper')?.classList.add('hidden');
+                document.getElementById('admin-container')?.classList.remove('hidden');
+                
+                const userNameEl = document.getElementById('admin-user-name-display');
+                const userRoleEl = document.getElementById('admin-user-role-display');
+                if(userNameEl) userNameEl.innerText = user.name;
+                if(userRoleEl) {
+                    let rStr = 'Biên tập viên';
+                    if(user.role === 'Owner') rStr = 'Chủ sở hữu (Super Admin)';
+                    if(user.role === 'Admin') rStr = 'Quản trị viên';
+                    if(user.role === 'Head') rStr = 'Ban Giám Hiệu';
+                    userRoleEl.innerText = rStr;
+                }
+
+                const menuUsers = document.getElementById('menu-users');
+                if(menuUsers) user.role === 'Owner' ? menuUsers.classList.remove('hidden') : menuUsers.classList.add('hidden');
+                if(menuUsers && user.role==='Owner') menuUsers.classList.add('flex');
+
+                const menuInfo = document.getElementById('menu-info');
+                const menuCategories = document.getElementById('menu-categories');
+                const menuLogs = document.getElementById('menu-logs');
+                
+                if (user.role !== 'Moderator') {
+                    if(menuInfo) { menuInfo.classList.remove('hidden'); menuInfo.classList.add('flex'); }
+                    if(menuCategories) { menuCategories.classList.remove('hidden'); menuCategories.classList.add('flex'); }
+                }
+                
+                if (user.role === 'Owner' || user.role === 'Admin') {
+                    if(menuLogs) { menuLogs.classList.remove('hidden'); menuLogs.classList.add('flex'); }
+                }
+
+                renderDashboard();
+            } else {
+                document.getElementById('login-screen')?.classList.remove('hidden');
+            }
+        }
+
+        function closeAdmin() {
+            document.getElementById('login-screen')?.classList.add('hidden');
+            document.getElementById('admin-container')?.classList.add('hidden');
+            document.getElementById('frontend-wrapper')?.classList.remove('hidden');
+            
+            applyTheme(); 
+            syncDataToFrontend();
+            renderFrontHome();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('username')?.value.trim();
+            const p = document.getElementById('password')?.value.trim();
+            const users = getData('users');
+            const user = users.find(x => x.username === u && x.password === p);
+
+            if (user) {
+                sessionStorage.setItem('isLoggedIn', 'true');
+                sessionStorage.setItem('loggedInUser', JSON.stringify(user));
+                document.getElementById('login-screen')?.classList.add('hidden');
+                
+                const usrInput = document.getElementById('username');
+                const pwdInput = document.getElementById('password');
+                const errDisplay = document.getElementById('login-error');
+                if(usrInput) usrInput.value = '';
+                if(pwdInput) pwdInput.value = '';
+                if(errDisplay) errDisplay.classList.add('hidden');
+                
+                openAdmin();
+            } else {
+                document.getElementById('login-error')?.classList.remove('hidden');
+            }
+        }
+
+        function handleLogout() {
+            sessionStorage.removeItem('isLoggedIn');
+            sessionStorage.removeItem('loggedInUser');
+            closeAdmin();
+            showToast('Đã đăng xuất và thoát khỏi CMS!');
+        }
+
+        const adminMainContent = document.getElementById('admin-main-content');
+        let currentEditingId = null;
+        let currentGallery = []; 
+        let adminArticleCurrentPage = 1;
+        const adminArticleItemsPerPage = 8;
+        let currentFilteredArticles = [];
+        
+        // Classic Switch Tab Helper
+        function extSwitchTab(btn, tabId) {
+            const container = btn.closest('.flex-col');
+            container.querySelectorAll('.win-tab').forEach(t => t.classList.remove('active'));
+            container.querySelectorAll('.ext-tab-content').forEach(t => { t.classList.add('hidden'); t.classList.remove('block', 'flex'); });
+            
+            btn.classList.add('active');
+            const content = container.querySelector('#' + tabId);
+            content.classList.remove('hidden');
+            if(tabId === 'tab2') content.classList.add('flex'); // for editor
+            else content.classList.add('block');
+        }
+
+        function extFilterGrid(tableId) {
+            const query = document.getElementById('ext-search').value.toLowerCase();
+            const rows = document.querySelectorAll('#' + tableId + ' tbody tr.win-row');
+            rows.forEach(r => {
+                const text = r.innerText.toLowerCase();
+                r.style.display = text.includes(query) ? '' : 'none';
+            });
+        }
+
+        function switchView(viewName, element) {
+            document.querySelectorAll('.admin-nav-item').forEach(el => {
+                el.classList.remove('active', 'bg-white/5', 'text-white', '!border-l-blue-500');
+                el.classList.add('border-l-transparent');
+            });
+            if(element) {
+                element.classList.add('active', 'bg-white/5', 'text-white', '!border-l-blue-500');
+                element.classList.remove('border-l-transparent');
+            }
+            
+            const titleMap = { 'dashboard':'Tổng Quan Hệ Thống', 'articles':'Quản Lý Bài Viết', 'categories':'Chuyên Mục & Menu', 'videos':'Video Nổi Bật', 'info':'Cấu Hình Giao Diện', 'users':'Quản Trị Tài Khoản', 'logs': 'Nhật Ký Truy Vết Hệ Thống' };
+            const pageTitle = document.getElementById('admin-page-title');
+            if(pageTitle) pageTitle.innerText = titleMap[viewName] || 'CMS';
+
+            if (viewName === 'dashboard') renderDashboard();
+            else if (viewName === 'articles') { adminArticleCurrentPage = 1; renderArticles(); }
+            else if (viewName === 'categories') renderCategories();
+            else if (viewName === 'videos') renderVideos();
+            else if (viewName === 'info') renderInfo();
+            else if (viewName === 'users') renderUsers();
+            else if (viewName === 'logs') renderLogs();
+        }
+
+        function renderDashboard() {
+            const articles = getData('articles');
+            const users = getData('users');
+
+            adminMainContent.innerHTML = `
+                <div class="flex flex-col w-full h-full bg-[#DFE8F6]">
+                    <div class="win-toolbar">
+                        <button class="win-btn" onclick="renderDashboard()"><i class="fa fa-refresh text-blue-500"></i> Refresh System</button>
+                    </div>
+                    <div class="p-4 flex-1 overflow-auto">
+                        <fieldset class="win-fieldset bg-white max-w-3xl mx-auto">
+                            <legend class="win-legend">Thông số tổng quan Hệ thống</legend>
+                            <div class="grid grid-cols-2 gap-6 p-4">
+                                <div>
+                                    <div class="flex mb-2 items-center"><label class="win-label font-bold text-[#15428B]">Tổng số bản tin:</label><span>${articles.length} bài viết</span></div>
+                                    <div class="flex mb-2 items-center"><label class="win-label font-bold text-[#15428B]">Hồ sơ Quản trị/Cán bộ:</label><span>${users.length} tài khoản</span></div>
+                                    <div class="flex mb-2 items-center"><label class="win-label font-bold text-[#15428B]">Dung lượng máy chủ:</label><span>1.2 GB / 5.0 GB (24%)</span></div>
+                                    <div class="flex mb-2 items-center"><label class="win-label font-bold text-[#15428B]">Tình trạng Server:</label><span class="text-green-600 font-bold">Hoạt động bình thường</span></div>
+                                </div>
+                                <div class="border border-[#99BBE8] bg-[#F0F4FA] p-4 text-center text-gray-500 flex flex-col items-center justify-center">
+                                    <i class="fa fa-server fa-3x mb-2 text-[#99BBE8]"></i>
+                                    <div>[CMS PORTAL SYSTEM V2.0]</div>
+                                    <div class="text-[10px]">Phiên bản dành cho Cơ quan Giáo dục</div>
+                                </div>
+                            </div>
+                        </fieldset>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // MODULE: QUẢN LÝ BÀI VIẾT (MASTER-DETAIL)
+        // ============================================
+        function filterAndPaginateAdminArticles(isSearch = false) {
+            if(isSearch) adminArticleCurrentPage = 1;
+
+            const searchInput = document.getElementById('ext-search').value.toLowerCase();
+            const catInput = document.getElementById('ext-cat-filter').value;
+            const articles = getData('articles').reverse();
+
+            currentFilteredArticles = articles.filter(a => {
+                const matchSearch = a.title.toLowerCase().includes(searchInput);
+                const matchCat = catInput === 'all' || a.cat === catInput;
+                return matchSearch && matchCat;
+            });
+
+            const totalPages = Math.ceil(currentFilteredArticles.length / adminArticleItemsPerPage) || 1;
+            if (adminArticleCurrentPage > totalPages) adminArticleCurrentPage = totalPages;
+
+            const startIdx = (adminArticleCurrentPage - 1) * adminArticleItemsPerPage;
+            const paginatedArts = currentFilteredArticles.slice(startIdx, startIdx + adminArticleItemsPerPage);
+
+            const categories = getData('categories');
+            const catMap = {};
+            categories.forEach(c => catMap[c.id] = c.name);
+
+            const trs = paginatedArts.map((a, indexInPage) => {
+                const realIndex = startIdx + indexInPage + 1;
+                return `
+                <tr class="win-row cursor-pointer" onclick="extEditArticle('${a.id}', this)">
+                    <td width="30" class="text-center">${realIndex}</td>
+                    <td><div class="truncate w-[180px]" title="${a.title}">${a.title}</div></td>
+                    <td width="70">${a.date}</td>
+                    <td width="90"><div class="truncate w-[80px]">${catMap[a.cat] || 'Khác'}</div></td>
+                    <td width="70" class="text-center">${a.status === 'draft' ? 'Lưu nháp' : 'Đã đăng'}</td>
+                </tr>
+            `}).join('');
+
+            document.getElementById('ext-art-tbody').innerHTML = paginatedArts.length > 0 
+                ? trs 
+                : '<tr><td colspan="5" class="text-center py-4 text-gray-500">Không tìm thấy bản tin nào</td></tr>';
+            
+            if (totalPages > 1) {
+                document.getElementById('ext-art-pagination').innerHTML = `
+                    <div class="flex items-center justify-between p-1 bg-[#F0F4FA] border-t border-[#99BBE8] text-[10px]">
+                        <span>Xem ${startIdx + 1}-${Math.min(startIdx + adminArticleItemsPerPage, currentFilteredArticles.length)}/${currentFilteredArticles.length}</span>
+                        <div class="flex gap-1">
+                            <button onclick="changeAdminArtPage(${adminArticleCurrentPage - 1})" class="px-1 border border-[#B5B8C8] bg-white hover:bg-[#DFE8F6]" ${adminArticleCurrentPage === 1 ? 'disabled' : ''}>&lt;</button>
+                            <span class="px-1 font-bold">${adminArticleCurrentPage}/${totalPages}</span>
+                            <button onclick="changeAdminArtPage(${adminArticleCurrentPage + 1})" class="px-1 border border-[#B5B8C8] bg-white hover:bg-[#DFE8F6]" ${adminArticleCurrentPage === totalPages ? 'disabled' : ''}>&gt;</button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                document.getElementById('ext-art-pagination').innerHTML = `<div class="p-1 text-[10px] bg-[#F0F4FA] border-t border-[#99BBE8] text-right">Tổng: ${currentFilteredArticles.length} bản tin</div>`;
+            }
+        }
+
+        function changeAdminArtPage(newPage) {
+            adminArticleCurrentPage = newPage;
+            filterAndPaginateAdminArticles();
+        }
+
+        function renderArticles() {
+            const categories = getData('categories');
+            const filterCatOptions = `<option value="all">Tất cả chuyên mục</option>` + 
+                categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+            adminMainContent.innerHTML = `
+                <div class="flex flex-col w-full h-full">
+                    <!-- Toolbar -->
+                    <div class="win-toolbar">
+                        <button class="win-btn" onclick="extEditArticle(null)"><i class="fa fa-plus-circle text-green-600"></i> Thêm mới</button>
+                        <button class="win-btn" onclick="extDeleteArticle()"><i class="fa fa-minus-circle text-red-600"></i> Xóa</button>
+                        <div class="w-px h-4 bg-[#99BBE8] mx-1 mt-1"></div>
+                        <span class="text-[11px] ml-1 text-[#333]">Chuyên mục: </span>
+                        <select id="ext-cat-filter" class="win-input !w-[120px] !py-0" onchange="filterAndPaginateAdminArticles(true)">${filterCatOptions}</select>
+                        <div class="w-px h-4 bg-[#99BBE8] mx-1 mt-1"></div>
+                        <button class="win-btn" onclick="extSaveArticle()"><i class="fa fa-save text-blue-600"></i> Lưu hồ sơ</button>
+                        <button class="win-btn ml-auto" onclick="renderArticles()"><i class="fa fa-refresh text-blue-500"></i> Refresh</button>
+                    </div>
+                    <!-- Panes -->
+                    <div class="flex flex-1 overflow-hidden">
+                        <!-- Left List -->
+                        <div class="w-[450px] border-r border-[#99BBE8] bg-white flex flex-col shrink-0">
+                            <div class="p-1 border-b border-[#99BBE8] bg-[#F0F4FA]">
+                                <input type="text" id="ext-search" class="win-input w-full" placeholder="Tìm kiếm theo tên bài viết..." onkeyup="filterAndPaginateAdminArticles(true)">
+                            </div>
+                            <div class="flex-1 overflow-y-scroll">
+                                <table class="win-table" id="ext-art-table">
+                                    <thead><tr><th width="30">STT</th><th>Tiêu đề bài viết</th><th width="70">Ngày đăng</th><th width="90">Chuyên mục</th><th width="70">TT</th></tr></thead>
+                                    <tbody id="ext-art-tbody"></tbody>
+                                </table>
+                            </div>
+                            <div id="ext-art-pagination"></div>
+                        </div>
+                        <!-- Right Form -->
+                        <div class="flex-1 flex flex-col bg-[#DFE8F6] overflow-hidden" id="ext-form-container">
+                            <div class="flex-1 flex items-center justify-center text-gray-400 bg-white m-1 border border-[#99BBE8]">
+                                <div class="text-center"><i class="fa-regular fa-hand-pointer fa-3x mb-2 text-[#99BBE8]"></i><br>Chọn một bản ghi bên trái để thao tác</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            filterAndPaginateAdminArticles();
+            currentEditingId = null;
+        }
+
+        function extEditArticle(id, rowEl = null) {
+            if(rowEl) {
+                document.querySelectorAll('#ext-art-table .win-row').forEach(r => r.classList.remove('active'));
+                rowEl.classList.add('active');
+            } else {
+                document.querySelectorAll('#ext-art-table .win-row').forEach(r => r.classList.remove('active'));
+            }
+            
+            currentEditingId = id;
+            const articles = getData('articles');
+            let article = id ? articles.find(a => a.id === id) : { title: '', cat: 'TinTuc', img: '', author: '', content: '', gallery: [], date: getToday(), status: 'published' };
+            
+            const currentUser = JSON.parse(sessionStorage.getItem('loggedInUser'));
+            const defaultAuthor = article.author || currentUser.name;
+            currentGallery = article.gallery ? [...article.gallery] : [];
+
+            const categories = getData('categories');
+            const catOptionsHTML = categories.map(c => `<option value="${c.id}" ${article.cat === c.id ? 'selected' : ''}>${c.name}</option>`).join('');
+
+            let dateInputValue = article.date;
+            if (dateInputValue && dateInputValue.includes('/')) {
+                const dParts = dateInputValue.split('/');
+                if (dParts.length === 3) dateInputValue = `${dParts[2]}-${dParts[1]}-${dParts[0]}`;
+            } else if (!dateInputValue) {
+                const d = new Date();
+                dateInputValue = `${d.getFullYear()}-${(d.getMonth()+1).toString().padStart(2,'0')}-${d.getDate().toString().padStart(2,'0')}`;
+            }
+
+            const formHTML = `
+                <div class="flex flex-col h-full bg-[#DFE8F6] p-[2px]">
+                    <div class="win-tab-container">
+                        <div class="win-tab active" onclick="extSwitchTab(this, 'tab1')">1. Thông tin chung</div>
+                        <div class="win-tab" onclick="extSwitchTab(this, 'tab2')">2. Nội dung văn bản</div>
+                        <div class="win-tab" onclick="extSwitchTab(this, 'tab3')">3. Hình ảnh đính kèm</div>
+                    </div>
+                    <div class="flex-1 bg-[#F0F4FA] border border-[#8DB2E3] border-t-0 p-2 overflow-y-auto relative">
+                        <!-- Tab 1 -->
+                        <div id="tab1" class="ext-tab-content block">
+                            <fieldset class="win-fieldset">
+                                <legend class="win-legend">Thuộc tính xuất bản</legend>
+                                <div class="flex mb-2 items-center">
+                                    <label class="win-label">Tiêu đề bài viết:</label>
+                                    <input type="text" id="art-title" class="win-input !w-full max-w-[400px]" value="${article.title}">
+                                </div>
+                                <div class="flex mb-2 items-center">
+                                    <label class="win-label">Chuyên mục:</label>
+                                    <select id="art-cat" class="win-input !w-[200px]">${catOptionsHTML}</select>
+                                </div>
+                                <div class="flex mb-2 items-center">
+                                    <label class="win-label">Tác giả biên tập:</label>
+                                    <input type="text" id="art-author" class="win-input !w-[200px]" value="${article.author || defaultAuthor}">
+                                </div>
+                                <div class="flex mb-2 items-center">
+                                    <label class="win-label">Trạng thái duyệt:</label>
+                                    <select id="art-status" class="win-input !w-[200px]">
+                                        <option value="published" ${article.status !== 'draft' ? 'selected' : ''}>Phê duyệt (Công khai)</option>
+                                        <option value="draft" ${article.status === 'draft' ? 'selected' : ''}>Lưu hồ sơ (Bản nháp)</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-center">
+                                    <label class="win-label">Ngày đăng tải:</label>
+                                    <input type="date" id="art-date" class="win-input !w-[120px]" value="${dateInputValue}">
+                                </div>
+                            </fieldset>
+                        </div>
+
+                        <!-- Tab 2 -->
+                        <div id="tab2" class="ext-tab-content hidden flex flex-col h-full absolute inset-0 p-2 bg-white">
+                            <div class="win-toolbar mb-1 shrink-0 border border-[#B5B8C8] bg-[#F0F4FA]">
+                                <button type="button" onclick="formatText('bold')" class="win-btn" title="In đậm"><i class="fa-solid fa-bold"></i></button>
+                                <button type="button" onclick="formatText('italic')" class="win-btn" title="In nghiêng"><i class="fa-solid fa-italic"></i></button>
+                                <button type="button" onclick="formatText('underline')" class="win-btn" title="Gạch chân"><i class="fa-solid fa-underline"></i></button>
+                                <div class="w-px h-4 bg-[#99BBE8] mx-1"></div>
+                                <button type="button" onclick="formatText('justifyLeft')" class="win-btn" title="Trái"><i class="fa-solid fa-align-left"></i></button>
+                                <button type="button" onclick="formatText('justifyCenter')" class="win-btn" title="Giữa"><i class="fa-solid fa-align-center"></i></button>
+                                <button type="button" onclick="formatText('justifyRight')" class="win-btn" title="Phải"><i class="fa-solid fa-align-right"></i></button>
+                                <div class="w-px h-4 bg-[#99BBE8] mx-1"></div>
+                                <button type="button" onclick="execLink()" class="win-btn" title="Chèn Link"><i class="fa-solid fa-link text-blue-600"></i></button>
+                                <button type="button" onclick="execImage()" class="win-btn" title="Chèn Ảnh (URL)"><i class="fa-regular fa-image text-green-600"></i></button>
+                            </div>
+                            <div id="art-content-editor" class="win-input flex-1 overflow-y-auto" contenteditable="true" style="width:100%; max-width:100%;">${article.content || ''}</div>
+                        </div>
+
+                        <!-- Tab 3 -->
+                        <div id="tab3" class="ext-tab-content hidden">
+                            <fieldset class="win-fieldset">
+                                <legend class="win-legend">Ảnh Đại Diện (Bắt buộc)</legend>
+                                <div class="flex items-start">
+                                    <label class="win-label pt-1">Đường dẫn tệp:</label>
+                                    <div class="flex-1">
+                                        <div class="flex gap-2 mb-2">
+                                            <input type="text" id="art-img" class="win-input !w-[300px]" value="${article.img || ''}" placeholder="URL...">
+                                            <input type="file" id="file-art" class="hidden" accept="image/*" onchange="processImageFile('art', this.files[0])">
+                                            <button class="win-btn" onclick="document.getElementById('file-art').click()"><i class="fa fa-folder-open text-yellow-600"></i> Duyệt tệp...</button>
+                                        </div>
+                                        <div id="dropzone-art" class="border border-[#B5B8C8] border-dashed p-1 bg-white inline-block cursor-pointer hover:bg-[#F0F4FA] relative" title="Bấm vào hoặc kéo thả ảnh vào đây" style="transition: all 0.2s ease;">
+                                            <img id="preview-img-art" src="${article.img || ''}" class="h-24 w-32 object-cover ${article.img ? '' : 'hidden'}">
+                                            <div id="placeholder-art" class="h-24 w-32 bg-gray-100 flex flex-col items-center justify-center text-gray-500 ${article.img ? 'hidden' : ''}">
+                                                <i class="fa-solid fa-cloud-arrow-up text-xl mb-1 text-[#99BBE8]"></i>
+                                                <span class="text-[10px] uppercase font-bold">Kéo thả ảnh vào đây</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </fieldset>
+                            
+                            <fieldset class="win-fieldset mt-2">
+                                <legend class="win-legend">Album đính kèm (Nhiều ảnh)</legend>
+                                <div id="dropzone-gallery" class="ml-[118px] mb-2 border border-[#B5B8C8] border-dashed bg-white p-3 text-center cursor-pointer hover:bg-[#F0F4FA]" style="transition: all 0.2s ease; max-width: 400px;">
+                                    <input type="file" id="file-gallery" class="hidden" accept="image/*" multiple onchange="Array.from(this.files).forEach(f => processGalleryFile(f))">
+                                    <i class="fa-solid fa-cloud-arrow-up text-2xl text-[#99BBE8] mb-1"></i>
+                                    <div class="text-[#15428B] font-bold">Kéo thả nhiều ảnh vào khu vực này</div>
+                                    <div class="text-gray-500 text-[10px] mt-1">hoặc bấm vào đây để mở hộp thoại duyệt tệp</div>
+                                </div>
+                                <div id="gallery-preview-wrapper" class="ml-[118px] flex flex-wrap gap-2 border border-[#B5B8C8] bg-white p-2 min-h-[60px] max-w-[400px]"></div>
+                            </fieldset>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('ext-form-container').innerHTML = formHTML;
+            renderGalleryPreview();
+            
+            setTimeout(() => { 
+                setupDropZone('art'); 
+                setupGalleryDropZone(); 
+            }, 100);
+        }
+
+        function extSaveArticle() {
+            const titleEl = document.getElementById('art-title');
+            if(!titleEl) return alert("Vui lòng chọn hoặc thêm mới một hồ sơ trước khi Lưu!");
+            const title = titleEl.value.trim();
+            if(!title) return alert("Vui lòng nhập tên bản tin!");
+
+            let dateVal = document.getElementById('art-date').value;
+            if (dateVal) {
+                const parts = dateVal.split('-');
+                if (parts.length === 3) dateVal = `${parts[2]}/${parts[1]}/${parts[0]}`; 
+            } else {
+                dateVal = getToday();
+            }
+
+            const contentEl = document.getElementById('art-content-editor');
+            const content = contentEl ? contentEl.innerHTML : '';
+
+            const articles = getData('articles');
+            const newArt = { 
+                id: currentEditingId || 'art_'+Date.now(), 
+                title, 
+                cat: document.getElementById('art-cat').value, 
+                author: document.getElementById('art-author').value, 
+                img: document.getElementById('art-img').value, 
+                content: content, 
+                date: dateVal,
+                status: document.getElementById('art-status').value,
+                gallery: currentGallery
+            };
+            if(currentEditingId) {
+                articles[articles.findIndex(a=>a.id===currentEditingId)] = newArt;
+                addLog(`Sửa bài viết: "${title}"`, 'blue');
+            } else {
+                articles.push(newArt);
+                addLog(`Thêm bài viết: "${title}"`, 'green');
+            }
+            saveData('articles', articles); 
+            renderArticles(); 
+            showToast('Lưu hồ sơ thành công!');
+        }
+
+        function extDeleteArticle() {
+            if(!currentEditingId) return alert("Vui lòng chọn một hồ sơ cần xóa bên khung trái!");
+            if(confirm('Xác nhận xóa bỏ vĩnh viễn hồ sơ này khỏi CSDL?')){ 
+                saveData('articles', getData('articles').filter(a=>a.id!==currentEditingId)); 
+                addLog('Xóa bài viết', 'red');
+                renderArticles(); 
+            }
+        }
+
+        // ============================================
+        // MODULE: QUẢN LÝ TÀI KHOẢN (MASTER-DETAIL)
+        // ============================================
+        function renderUsers() {
+            const users = getData('users');
+            let trs = users.map((u, i) => `
+                <tr class="win-row cursor-pointer" onclick="extEditUser('${u.id}', this)">
+                    <td width="30" class="text-center">${i+1}</td>
+                    <td>${u.name}</td>
+                    <td width="100">${u.username}</td>
+                    <td width="80" class="text-center font-bold text-blue-800">${u.role}</td>
+                </tr>
+            `).join('');
+
+            adminMainContent.innerHTML = `
+                <div class="flex flex-col w-full h-full">
+                    <div class="win-toolbar">
+                        <button class="win-btn" onclick="extEditUser(null)"><i class="fa fa-plus-circle text-green-600"></i> Thêm nhân sự mới</button>
+                        <button class="win-btn" onclick="extDeleteUser()"><i class="fa fa-minus-circle text-red-600"></i> Xóa hồ sơ nhân sự</button>
+                        <div class="w-px h-4 bg-[#99BBE8] mx-1 mt-1"></div>
+                        <button class="win-btn" onclick="extSaveUser()"><i class="fa fa-save text-blue-600"></i> Cập nhật dữ liệu</button>
+                        <button class="win-btn ml-auto" onclick="renderUsers()"><i class="fa fa-refresh text-blue-500"></i> Refresh</button>
+                    </div>
+                    <div class="flex flex-1 overflow-hidden">
+                        <div class="w-[350px] border-r border-[#99BBE8] bg-white flex flex-col shrink-0">
+                            <div class="p-1 border-b border-[#99BBE8] bg-[#F0F4FA]">
+                                <input type="text" id="ext-search" class="win-input w-full" placeholder="Gõ từ khóa là tên giáo viên để tìm kiếm..." onkeyup="extFilterGrid('ext-usr-table')">
+                            </div>
+                            <div class="flex-1 overflow-y-scroll">
+                                <table class="win-table" id="ext-usr-table">
+                                    <thead><tr><th width="30">STT</th><th>Họ và tên</th><th width="100">Login</th><th width="80">Quyền</th></tr></thead>
+                                    <tbody>${trs || '<tr><td colspan="4" class="text-center py-4">Không có dữ liệu</td></tr>'}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="flex-1 flex flex-col bg-[#DFE8F6] overflow-hidden" id="ext-form-container">
+                            <div class="flex-1 flex items-center justify-center text-gray-400 bg-white m-1 border border-[#99BBE8]">
+                                <div class="text-center"><i class="fa-regular fa-hand-pointer fa-3x mb-2 text-[#99BBE8]"></i><br>Bấm chọn nhân sự bên trái</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            currentEditingId = null;
+        }
+
+        function extEditUser(id, rowEl = null) {
+            if(rowEl) {
+                document.querySelectorAll('#ext-usr-table .win-row').forEach(r => r.classList.remove('active'));
+                rowEl.classList.add('active');
+            } else {
+                document.querySelectorAll('#ext-usr-table .win-row').forEach(r => r.classList.remove('active'));
+            }
+            
+            currentEditingId = id;
+            const users = getData('users');
+            let user = id ? users.find(u => u.id === id) : { username: '', password: '', role: 'Moderator', name: '' };
+            const isOwnerMain = id && user.username === 'hethong.quanly';
+
+            const formHTML = `
+                <div class="flex flex-col h-full bg-[#DFE8F6] p-[2px]">
+                    <div class="win-tab-container">
+                        <div class="win-tab active">1. Thông tin cá nhân & Phân quyền</div>
+                    </div>
+                    <div class="flex-1 bg-[#F0F4FA] border border-[#8DB2E3] border-t-0 p-2 overflow-y-auto relative">
+                        <fieldset class="win-fieldset">
+                            <legend class="win-legend">Hồ sơ hệ thống</legend>
+                            <div class="flex mb-2 items-center">
+                                <label class="win-label">Tên đăng nhập:</label>
+                                <input type="text" id="usr-username" class="win-input !w-[200px]" value="${user.username}" ${isOwnerMain ? 'disabled' : ''}>
+                                <span class="ml-2 text-gray-500 italic">* Bắt buộc (Login ID)</span>
+                            </div>
+                            <div class="flex mb-2 items-center">
+                                <label class="win-label">Họ và tên cán bộ:</label>
+                                <input type="text" id="usr-name" class="win-input !w-[250px]" value="${user.name}">
+                            </div>
+                            <div class="flex mb-2 items-center">
+                                <label class="win-label">Mật khẩu khởi tạo:</label>
+                                <input type="text" id="usr-password" class="win-input !w-[200px]" value="${user.password}">
+                            </div>
+                            <div class="flex mb-2 items-center">
+                                <label class="win-label">Phân cấp hệ thống:</label>
+                                <select id="usr-role" class="win-input !w-[200px]" ${isOwnerMain ? 'disabled' : ''}>
+                                    <option value="Owner" ${user.role==='Owner'?'selected':''}>[Q1] CẤP SỞ/TRƯỜNG (Toàn quyền)</option>
+                                    <option value="Head" ${user.role==='Head'?'selected':''}>[Q2] BAN GIÁM HIỆU</option>
+                                    <option value="Admin" ${user.role==='Admin'?'selected':''}>[Q3] QUẢN TRỊ VIÊN</option>
+                                    <option value="Moderator" ${user.role==='Moderator'?'selected':''}>[Q4] BIÊN TẬP VIÊN</option>
+                                </select>
+                            </div>
+                        </fieldset>
+                    </div>
+                </div>
+            `;
+            document.getElementById('ext-form-container').innerHTML = formHTML;
+        }
+
+        function extSaveUser() {
+            const usernameEl = document.getElementById('usr-username');
+            if(!usernameEl) return alert("Vui lòng chọn hoặc thêm nhân sự!");
+            
+            const username = usernameEl.value.trim();
+            const password = document.getElementById('usr-password').value.trim();
+            let role = document.getElementById('usr-role').value;
+            const name = document.getElementById('usr-name').value.trim();
+
+            if(!username || !password) return alert('Dữ liệu Tên đăng nhập và Mật khẩu là bắt buộc!');
+            const users = getData('users');
+            if (currentEditingId && users.find(u => u.id === currentEditingId).username === 'hethong.quanly') role = 'Owner'; 
+            else if (users.find(u => u.username === username && u.id !== currentEditingId)) return alert('Trùng lặp tên đăng nhập trong CSDL!');
+
+            const newUser = { id: currentEditingId || 'usr_'+Date.now(), username, password, role, name };
+            if(currentEditingId) {
+                users[users.findIndex(u=>u.id===currentEditingId)] = newUser;
+            } else {
+                users.push(newUser);
+            }
+            saveData('users', users); renderUsers(); showToast('Ghi nhận tài khoản thành công!');
+        }
+
+        function extDeleteUser() {
+            if(!currentEditingId) return alert("Chưa chọn hồ sơ nào!");
+            const users = getData('users');
+            const targetUser = users.find(u => u.id === currentEditingId);
+            if (targetUser.username === 'hethong.quanly') return alert("Hồ sơ gốc không thể loại bỏ!");
+            if(confirm(`Xoá hồ sơ nhân sự này khỏi máy chủ?`)){ 
+                saveData('users', users.filter(u=>u.id!==currentEditingId)); 
+                renderUsers(); 
+            }
+        }
+
+        // ============================================
+        // MODULE: NHẬT KÝ HỆ THỐNG (AUDIT LOGS)
+        // ============================================
+        function renderLogs() {
+            const currentUser = JSON.parse(sessionStorage.getItem('loggedInUser'));
+            if (currentUser.role !== 'Owner' && currentUser.role !== 'Admin') {
+                adminMainContent.innerHTML = `<div class="p-4 text-red-600 font-bold text-lg">Bạn không có quyền truy cập khu vực này.</div>`;
+                return;
+            }
+
+            const logs = getData('logs');
+            let trs = logs.map((l, i) => `
+                <tr class="win-row">
+                    <td class="text-center">${i + 1}</td>
+                    <td class="text-center font-mono">${new Date(l.time).toLocaleString('vi-VN')}</td>
+                    <td class="font-bold text-[#15428B]"><i class="fa fa-user text-gray-400 mr-1"></i> ${l.user}</td>
+                    <td>${l.action}</td>
+                </tr>
+            `).join('');
+
+            adminMainContent.innerHTML = `
+                <div class="flex flex-col w-full h-full bg-[#DFE8F6]">
+                    <div class="win-toolbar">
+                        <button class="win-btn" onclick="renderLogs()"><i class="fa fa-refresh text-blue-500"></i> Làm mới danh sách</button>
+                        ${currentUser.role === 'Owner' ? `<div class="w-px h-4 bg-[#99BBE8] mx-1 mt-1"></div><button class="win-btn" onclick="clearLogs()"><i class="fa fa-trash text-red-600"></i> Dọn dẹp toàn bộ nhật ký</button>` : ''}
+                    </div>
+                    <div class="flex-1 overflow-y-auto bg-white m-1 border border-[#99BBE8]">
+                        <table class="win-table" id="ext-log-table">
+                            <thead><tr><th width="40">STT</th><th width="150" class="text-center">THỜI GIAN GHI NHẬN</th><th width="180">TÀI KHOẢN THỰC THI</th><th>HÀNH ĐỘNG / SỰ KIỆN</th></tr></thead>
+                            <tbody>${trs || '<tr><td colspan="4" class="text-center py-6 text-gray-500">Hệ thống chưa ghi nhận hoạt động nào.</td></tr>'}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function clearLogs() {
+            if(confirm("CHÚ Ý: Hành động này sẽ xóa toàn bộ lịch sử truy vết hệ thống và không thể phục hồi. Bạn có chắc chắn?")) {
+                const currentUser = JSON.parse(sessionStorage.getItem('loggedInUser'));
+                saveData('logs', [{ action: "Đã thực hiện dọn dẹp nhật ký hệ thống.", user: currentUser.name, time: Date.now(), type: "orange" }]);
+                renderLogs();
+                showToast("Đã dọn dẹp hệ thống!");
+            }
+        }
+
+        // ============================================
+        // MODULE: ĐỔI MẬT KHẨU CÁ NHÂN
+        // ============================================
+        function openChangePasswordModal() {
+            document.getElementById('modal-title').innerHTML = `<i class="fa-solid fa-key text-yellow-500"></i> THIẾT LẬP LẠI MẬT KHẨU CÁ NHÂN`;
+            document.getElementById('modal-body').innerHTML = `
+                <fieldset class="win-fieldset bg-[#F0F4FA] max-w-lg mx-auto mt-4">
+                    <legend class="win-legend">Xác thực tài khoản</legend>
+                    <div class="p-2">
+                        <div class="flex mb-4 items-center">
+                            <label class="win-label font-bold text-gray-700 w-[140px]">Mật khẩu hiện tại:</label>
+                            <input type="password" id="cp-old" class="win-input flex-1 p-2" placeholder="Nhập mật khẩu đang sử dụng">
+                        </div>
+                        <div class="flex mb-3 items-center">
+                            <label class="win-label font-bold text-brandBlue w-[140px]">Mật khẩu mới:</label>
+                            <input type="password" id="cp-new" class="win-input flex-1 p-2 border-brandBlue">
+                        </div>
+                        <div class="flex mb-2 items-center">
+                            <label class="win-label font-bold text-brandBlue w-[140px]">Nhập lại MK mới:</label>
+                            <input type="password" id="cp-confirm" class="win-input flex-1 p-2 border-brandBlue">
+                        </div>
+                    </div>
+                </fieldset>
+            `;
+            document.getElementById('modal-save-btn').onclick = changePassword;
+            document.getElementById('form-modal')?.classList.remove('hidden');
+            document.getElementById('form-modal')?.classList.add('flex');
+        }
+
+        function changePassword() {
+            const oldP = document.getElementById('cp-old').value;
+            const newP = document.getElementById('cp-new').value;
+            const confP = document.getElementById('cp-confirm').value;
+            
+            if(!oldP || !newP || !confP) return alert("Yêu cầu nhập đầy đủ thông tin vào các trường!");
+            if(newP !== confP) return alert("LỖI: Mật khẩu xác nhận không trùng khớp với mật khẩu mới!");
+            
+            const users = getData('users');
+            const currentUser = JSON.parse(sessionStorage.getItem('loggedInUser'));
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            
+            if(users[userIndex].password !== oldP) return alert("LỖI BẢO MẬT: Mật khẩu hiện tại không chính xác!");
+            
+            users[userIndex].password = newP;
+            saveData('users', users);
+            
+            // Cập nhật lại Session
+            currentUser.password = newP;
+            sessionStorage.setItem('loggedInUser', JSON.stringify(currentUser));
+            
+            addLog("Thay đổi mật khẩu tài khoản cá nhân", "orange");
+            closeModal();
+            showToast("Hoàn tất thay đổi mật khẩu!");
+        }
+
+        function closeModal() {
+            document.getElementById('form-modal')?.classList.add('hidden');
+            document.getElementById('form-modal')?.classList.remove('flex');
+            currentEditingId = null;
+        }
+
+        // ============================================
+        // CÁC MODULE KHÁC (Render nhúng nhanh theo ExtJS)
+        // ============================================
+        function renderCategories() {
+            const currentUser = JSON.parse(sessionStorage.getItem('loggedInUser'));
+            if (currentUser.role === 'Moderator') return;
+
+            const categories = getData('categories');
+            let trs = categories.map((c, i) => `
+                <tr class="win-row cursor-pointer" onclick="extEditCat('${c.id}', this)">
+                    <td class="text-center">${i + 1}</td>
+                    <td>${c.name}</td>
+                    <td class="text-center">${c.showInMenu ? '[X] HIỂN THỊ' : '[-] ẨN'}</td>
+                </tr>
+            `).join('');
+
+            adminMainContent.innerHTML = `
+                <div class="flex flex-col w-full h-full bg-[#DFE8F6]">
+                    <div class="win-toolbar">
+                        <button class="win-btn" onclick="extEditCat(null)"><i class="fa fa-folder-open text-yellow-600"></i> Tạo nhóm tin mới</button>
+                        <button class="win-btn" onclick="extDeleteCat()"><i class="fa fa-minus-circle text-red-600"></i> Hủy nhóm tin</button>
+                        <div class="w-px h-4 bg-[#99BBE8] mx-1 mt-1"></div>
+                        <button class="win-btn" onclick="extSaveCat()"><i class="fa fa-save text-blue-600"></i> Ghi nhận</button>
+                        <button class="win-btn ml-auto" onclick="renderCategories()"><i class="fa fa-refresh text-blue-500"></i> Refresh</button>
+                    </div>
+                    <div class="flex flex-1 overflow-hidden">
+                        <div class="w-[400px] border-r border-[#99BBE8] bg-white flex flex-col">
+                            <div class="flex-1 overflow-y-scroll">
+                                <table class="win-table" id="ext-cat-table">
+                                    <thead><tr><th width="40">MÃ</th><th>TÊN GỌI</th><th width="100">TRẠNG THÁI</th></tr></thead>
+                                    <tbody>${trs}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="flex-1 p-4" id="ext-form-container"></div>
+                    </div>
+                </div>
+            `;
+            extEditCat(null);
+        }
+
+        function extEditCat(id, rowEl = null) {
+            if(rowEl) {
+                document.querySelectorAll('#ext-cat-table .win-row').forEach(r => r.classList.remove('active'));
+                rowEl.classList.add('active');
+            }
+            currentEditingId = id;
+            const categories = getData('categories');
+            let cat = id ? categories.find(c => c.id === id) : { name: '', showInMenu: true };
+
+            document.getElementById('ext-form-container').innerHTML = `
+                <fieldset class="win-fieldset bg-[#F0F4FA]">
+                    <legend class="win-legend">Cấu hình danh mục nhánh</legend>
+                    <div class="flex mb-2 items-center">
+                        <label class="win-label">Tên gọi chuyên mục:</label>
+                        <input type="text" id="cat-name" class="win-input !w-[250px] uppercase font-bold" value="${cat.name}">
+                    </div>
+                    <div class="flex mb-2 items-center">
+                        <label class="win-label"></label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="cat-show" ${cat.showInMenu ? 'checked' : ''}> Kích hoạt ghim lên thanh Menu chính
+                        </label>
+                    </div>
+                </fieldset>
+            `;
+        }
+        function extSaveCat() {
+            const nameEl = document.getElementById('cat-name');
+            if(!nameEl) return;
+            const name = nameEl.value.trim();
+            const showInMenu = document.getElementById('cat-show').checked;
+            if(!name) return alert('Cần nhập tên gọi!');
+            const categories = getData('categories');
+            if (currentEditingId) categories[categories.findIndex(c => c.id === currentEditingId)] = { id: currentEditingId, name, showInMenu };
+            else categories.push({ id: 'cat_' + Date.now(), name, showInMenu });
+            saveData('categories', categories); renderCategories();
+        }
+        function extDeleteCat() {
+            if(!currentEditingId) return;
+            if(confirm('Hủy cấu trúc nhánh này?')){ 
+                saveData('categories', getData('categories').filter(c => c.id !== currentEditingId));
+                renderCategories();
+            }
+        }
+
+        function renderVideos() {
+            const videos = getData('videos');
+            let trs = videos.map((v, i) => `
+                <tr class="win-row cursor-pointer" onclick="extEditVid('${v.id}', this)">
+                    <td class="text-center">${i + 1}</td>
+                    <td>${v.title}</td>
+                </tr>
+            `).join('');
+
+            adminMainContent.innerHTML = `
+                <div class="flex flex-col w-full h-full bg-[#DFE8F6]">
+                    <div class="win-toolbar">
+                        <button class="win-btn" onclick="extEditVid(null)"><i class="fa fa-film text-red-500"></i> Thêm Video mới</button>
+                        <button class="win-btn" onclick="extDeleteVid()"><i class="fa fa-minus-circle text-red-600"></i> Hủy</button>
+                        <div class="w-px h-4 bg-[#99BBE8] mx-1 mt-1"></div>
+                        <button class="win-btn" onclick="extSaveVid()"><i class="fa fa-save text-blue-600"></i> Ghi nhận</button>
+                        <button class="win-btn ml-auto" onclick="renderVideos()"><i class="fa fa-refresh text-blue-500"></i> Refresh</button>
+                    </div>
+                    <div class="flex flex-1 overflow-hidden">
+                        <div class="w-[300px] border-r border-[#99BBE8] bg-white flex flex-col">
+                            <div class="flex-1 overflow-y-scroll">
+                                <table class="win-table" id="ext-vid-table">
+                                    <thead><tr><th width="40">MÃ</th><th>CHỦ ĐỀ VIDEO</th></tr></thead>
+                                    <tbody>${trs}</tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="flex-1 p-4" id="ext-form-container"></div>
+                    </div>
+                </div>
+            `;
+            extEditVid(null);
+        }
+
+        function extEditVid(id, rowEl = null) {
+            if(rowEl) {
+                document.querySelectorAll('#ext-vid-table .win-row').forEach(r => r.classList.remove('active'));
+                rowEl.classList.add('active');
+            }
+            currentEditingId = id;
+            const videos = getData('videos');
+            let video = id ? videos.find(v => v.id === id) : { title: '', url: '', img: '' };
+
+            document.getElementById('ext-form-container').innerHTML = `
+                <fieldset class="win-fieldset bg-[#F0F4FA]">
+                    <legend class="win-legend">Cấu hình luồng Video</legend>
+                    <div class="flex mb-2 items-center">
+                        <label class="win-label">Tiêu đề phát sóng:</label>
+                        <input type="text" id="vid-title" class="win-input !w-[300px]" value="${video.title}">
+                    </div>
+                    <div class="flex mb-2 items-center">
+                        <label class="win-label">Đường dẫn mảng:</label>
+                        <input type="text" id="vid-url" class="win-input !w-[300px]" value="${video.url}" placeholder="URL Youtube">
+                    </div>
+                    <div class="flex items-start mt-4 border-t border-[#99BBE8] pt-4">
+                        <label class="win-label pt-1">Thumbnail (Tùy chọn):</label>
+                        <div class="flex-1 flex flex-col gap-2">
+                            <div class="flex gap-2">
+                                <input type="text" id="vid-img" class="win-input !w-[200px]" value="${video.img || ''}" placeholder="URL...">
+                                <input type="file" id="file-vid" class="hidden" accept="image/*" onchange="processImageFile('vid', this.files[0])">
+                                <button class="win-btn" onclick="document.getElementById('file-vid').click()"><i class="fa fa-folder-open text-yellow-600"></i> Duyệt tệp</button>
+                            </div>
+                            <div id="dropzone-vid" class="border border-[#B5B8C8] border-dashed p-1 bg-white cursor-pointer hover:bg-[#F0F4FA] relative w-[200px] h-24" title="Kéo thả ảnh vào đây" style="transition: all 0.2s ease;">
+                                <img id="preview-img-vid" src="${video.img || ''}" class="w-full h-full object-cover ${video.img ? '' : 'hidden'}">
+                                <div id="placeholder-vid" class="w-full h-full flex flex-col items-center justify-center text-gray-500 ${video.img ? 'hidden' : ''}">
+                                    <i class="fa-solid fa-cloud-arrow-up text-xl mb-1 text-[#99BBE8]"></i>
+                                    <span class="text-[10px] uppercase font-bold">Kéo thả ảnh</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+            `;
+            setTimeout(() => { setupDropZone('vid'); }, 100);
+        }
+
+        function extSaveVid() {
+            const titleEl = document.getElementById('vid-title');
+            if(!titleEl) return;
+            const title = titleEl.value.trim();
+            let url = document.getElementById('vid-url').value.trim();
+            const img = document.getElementById('vid-img').value;
+            if(!title || !url) return alert('Yêu cầu điền đủ thông tin!');
+
+            if (url.includes('youtube.com/watch?v=')) {
+                try { url = 'https://www.youtube.com/embed/' + new URLSearchParams(url.split('?')[1]).get('v'); } catch(e){}
+            } else if (url.includes('youtu.be/')) {
+                url = 'https://www.youtube.com/embed/' + url.split('youtu.be/')[1].split('?')[0];
+            }
+
+            const videos = getData('videos');
+            if (currentEditingId) videos[videos.findIndex(v => v.id === currentEditingId)] = { id: currentEditingId, title, url, img };
+            else videos.push({ id: 'vid_' + Date.now(), title, url, img });
+            saveData('videos', videos); renderVideos();
+        }
+
+        function extDeleteVid() {
+            if(!currentEditingId) return;
+            if(confirm('Chấp thuận xóa?')){ 
+                saveData('videos', getData('videos').filter(v => v.id !== currentEditingId)); renderVideos();
+            }
+        }
+
+        function renderInfo() {
+            const info = getData('info');
+            adminMainContent.innerHTML = `
+                <div class="flex flex-col w-full h-full bg-[#DFE8F6]">
+                    <div class="win-toolbar">
+                        <button class="win-btn" onclick="saveInfo()"><i class="fa fa-save text-blue-600"></i> Áp dụng toàn bộ hệ thống</button>
+                    </div>
+                    <div class="flex-1 overflow-y-auto p-4 bg-[#DFE8F6]">
+                        <div class="max-w-4xl mx-auto">
+                            <fieldset class="win-fieldset bg-[#F0F4FA]">
+                                <legend class="win-legend">I. Cấu hình tham số đơn vị</legend>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <div class="flex mb-2 items-center"><label class="win-label">Tên tổ chức (In hoa):</label><input type="text" id="info-name" class="win-input uppercase" style="width:calc(100% - 130px)" value="${info.schoolName}"></div>
+                                        <div class="flex mb-2 items-center"><label class="win-label">Tiêu ngữ (Slogan):</label><input type="text" id="info-slogan" class="win-input" style="width:calc(100% - 130px)" value="${info.slogan || ''}"></div>
+                                        <div class="flex mb-2 items-center"><label class="win-label">Địa chỉ trụ sở:</label><input type="text" id="info-address" class="win-input" style="width:calc(100% - 130px)" value="${info.address}"></div>
+                                    </div>
+                                    <div>
+                                        <div class="flex mb-2 items-center"><label class="win-label">Số ĐTCQ:</label><input type="text" id="info-phone" class="win-input" style="width:calc(100% - 130px)" value="${info.phone}"></div>
+                                        <div class="flex mb-2 items-center"><label class="win-label">Hộp thư công vụ:</label><input type="text" id="info-email" class="win-input" style="width:calc(100% - 130px)" value="${info.email}"></div>
+                                        <div class="flex mb-2 items-center"><label class="win-label text-red-600 font-bold">Màu sắc chủ đạo:</label><input type="color" id="info-color-blue" value="${info.themeBlue || '#004b87'}" class="win-input p-0 h-6"> <input type="color" id="info-color-red" value="${info.themeRed || '#b91c1c'}" class="win-input p-0 h-6 ml-1"></div>
+                                    </div>
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="win-fieldset bg-white mt-4">
+                                <legend class="win-legend">II. Tệp tin đồ họa</legend>
+                                <div class="grid grid-cols-2 gap-6">
+                                    <div>
+                                        <div class="font-bold text-[#15428B] mb-2 border-b border-[#99BBE8] pb-1">Ảnh Huy Hiệu (Logo)</div>
+                                        <div class="flex flex-col gap-2">
+                                            <div class="flex gap-2">
+                                                <input type="text" id="info-logo" class="win-input flex-1" value="${info.logoImg || ''}" placeholder="URL...">
+                                                <input type="file" id="file-logo" class="hidden" accept="image/*" onchange="processImageFile('logo', this.files[0])">
+                                                <button class="win-btn" onclick="document.getElementById('file-logo').click()"><i class="fa fa-folder-open text-yellow-600"></i> Duyệt...</button>
+                                            </div>
+                                            <div id="dropzone-logo" class="border border-[#B5B8C8] border-dashed p-1 bg-gray-50 cursor-pointer hover:bg-[#F0F4FA] relative w-full h-28" title="Kéo thả ảnh vào đây" style="transition: all 0.2s ease;">
+                                                <img id="preview-img-logo" src="${info.logoImg || ''}" class="w-full h-full object-contain ${info.logoImg ? '' : 'hidden'}">
+                                                <div id="placeholder-logo" class="w-full h-full flex flex-col items-center justify-center text-gray-500 ${info.logoImg ? 'hidden' : ''}">
+                                                    <i class="fa-solid fa-cloud-arrow-up text-2xl mb-1 text-[#99BBE8]"></i>
+                                                    <span class="text-[10px] uppercase font-bold">Kéo thả ảnh vào đây</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div class="font-bold text-[#15428B] mb-2 border-b border-[#99BBE8] pb-1">Băng rôn (Top Banner)</div>
+                                        <div class="flex flex-col gap-2">
+                                            <div class="flex gap-2">
+                                                <input type="text" id="info-banner" class="win-input flex-1" value="${info.bannerImg || ''}" placeholder="URL...">
+                                                <input type="file" id="file-banner" class="hidden" accept="image/*" onchange="processImageFile('banner', this.files[0])">
+                                                <button class="win-btn" onclick="document.getElementById('file-banner').click()"><i class="fa fa-folder-open text-yellow-600"></i> Duyệt...</button>
+                                            </div>
+                                            <div id="dropzone-banner" class="border border-[#B5B8C8] border-dashed p-1 bg-gray-50 cursor-pointer hover:bg-[#F0F4FA] relative w-full h-28" title="Kéo thả ảnh vào đây" style="transition: all 0.2s ease;">
+                                                <img id="preview-img-banner" src="${info.bannerImg || ''}" class="w-full h-full object-cover ${info.bannerImg ? '' : 'hidden'}">
+                                                <div id="placeholder-banner" class="w-full h-full flex flex-col items-center justify-center text-gray-500 ${info.bannerImg ? 'hidden' : ''}">
+                                                    <i class="fa-solid fa-cloud-arrow-up text-2xl mb-1 text-[#99BBE8]"></i>
+                                                    <span class="text-[10px] uppercase font-bold">Kéo thả ảnh vào đây</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </fieldset>
+
+                            <fieldset class="win-fieldset bg-[#F0F4FA] mt-4">
+                                <legend class="win-legend">III. Liên kết vệ tinh (Cột phải & Chữ chạy)</legend>
+                                <div class="flex items-start mb-2">
+                                    <label class="win-label pt-1">Thông cáo đặc biệt:</label>
+                                    <input type="text" id="info-marquee" class="win-input flex-1 !border-red-400 !text-red-700 !font-bold" value="${info.marqueeText || ''}">
+                                </div>
+                                <div class="flex items-start mb-2">
+                                    <label class="win-label pt-1">Tiêu đề cột phải:</label>
+                                    <div class="flex-1 grid grid-cols-2 gap-2">
+                                        <input type="text" id="info-sidebar-title" class="win-input w-full" value="${info.sidebarBannerTitle || ''}">
+                                        <input type="text" id="info-sidebar-link" class="win-input w-full" placeholder="URL chuyển hướng..." value="${info.sidebarBannerLink || ''}">
+                                    </div>
+                                </div>
+                                <div class="flex items-start mb-2">
+                                    <label class="win-label pt-1">Ảnh quảng bá (cột phải):</label>
+                                    <div class="flex-1 flex flex-col gap-2">
+                                        <div class="flex gap-2">
+                                            <input type="text" id="info-sidebar-img" class="win-input flex-1" value="${info.sidebarImg || ''}" placeholder="URL...">
+                                            <input type="file" id="file-sidebar" class="hidden" accept="image/*" onchange="processImageFile('sidebar', this.files[0])">
+                                            <button class="win-btn" onclick="document.getElementById('file-sidebar').click()"><i class="fa fa-folder-open text-yellow-600"></i> Duyệt...</button>
+                                        </div>
+                                        <div id="dropzone-sidebar" class="border border-[#B5B8C8] border-dashed p-1 bg-gray-50 cursor-pointer hover:bg-[#F0F4FA] relative w-full max-w-[300px] h-[120px]" title="Kéo thả ảnh vào đây" style="transition: all 0.2s ease;">
+                                            <img id="preview-img-sidebar" src="${info.sidebarImg || ''}" class="w-full h-full object-cover ${info.sidebarImg ? '' : 'hidden'}">
+                                            <div id="placeholder-sidebar" class="w-full h-full flex flex-col items-center justify-center text-gray-500 ${info.sidebarImg ? 'hidden' : ''}">
+                                                <i class="fa-solid fa-cloud-arrow-up text-2xl mb-1 text-[#99BBE8]"></i>
+                                                <span class="text-[10px] uppercase font-bold">Kéo thả ảnh vào đây</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex items-start">
+                                    <label class="win-label pt-1">DS Liên kết hữu ích:</label>
+                                    <textarea id="info-weblinks" class="win-input flex-1 min-h-[80px]" placeholder="Tên Website | https://...">${info.weblinks || ''}</textarea>
+                                </div>
+                            </fieldset>
+                        </div>
+                    </div>
+                </div>
+            `;
+            setTimeout(() => { setupDropZone('logo'); setupDropZone('banner'); setupDropZone('sidebar'); }, 100);
+        }
+
+        function saveInfo() {
+            const info = getData('info');
+            info.schoolName = document.getElementById('info-name').value; 
+            info.slogan = document.getElementById('info-slogan').value;
+            info.address = document.getElementById('info-address').value;
+            info.phone = document.getElementById('info-phone').value; 
+            info.email = document.getElementById('info-email').value;
+            info.logoImg = document.getElementById('info-logo').value; 
+            info.bannerImg = document.getElementById('info-banner').value; 
+            info.sidebarImg = document.getElementById('info-sidebar-img').value;
+            info.sidebarBannerTitle = document.getElementById('info-sidebar-title').value;
+            info.sidebarBannerLink = document.getElementById('info-sidebar-link').value;
+            info.marqueeText = document.getElementById('info-marquee').value; 
+            info.weblinks = document.getElementById('info-weblinks').value;
+            info.themeBlue = document.getElementById('info-color-blue').value;
+            info.themeRed = document.getElementById('info-color-red').value;
+            saveData('info', info); 
+            applyTheme();
+            addLog('Cập nhật hệ thống', 'blue');
+            showToast('Lưu cấu hình thành công!'); 
+        }
+
+        // --- CÔNG CỤ WYSIWYG EDITOR ---
+        function formatText(command, value = null) {
+            document.execCommand(command, false, value);
+            document.getElementById('art-content-editor').focus();
+        }
+        function execLink() {
+            const url = prompt('Nhập đường dẫn (URL):', 'https://');
+            if(url) formatText('createLink', url);
+        }
+        function execImage() {
+            const url = prompt('Nhập đường link hình ảnh (URL):', 'https://');
+            if(url) formatText('insertImage', url);
+        }
+
+        // --- UPLOAD LOGIC ---
+        function setupDropZone(key) {
+            const dropZone = document.getElementById('dropzone-' + key);
+            const fileInput = document.getElementById('file-' + key);
+            if(!dropZone || !fileInput) return;
+
+            dropZone.addEventListener('click', () => fileInput.click());
+            dropZone.addEventListener('dragover', (e) => { 
+                e.preventDefault(); 
+                dropZone.style.backgroundColor = '#DFE8F6'; 
+                dropZone.style.borderColor = '#15428B'; 
+            });
+            dropZone.addEventListener('dragleave', (e) => { 
+                e.preventDefault(); 
+                dropZone.style.backgroundColor = ''; 
+                dropZone.style.borderColor = '#B5B8C8'; 
+            });
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault(); 
+                dropZone.style.backgroundColor = ''; 
+                dropZone.style.borderColor = '#B5B8C8'; 
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) processImageFile(key, e.dataTransfer.files[0]);
+            });
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) processImageFile(key, e.target.files[0]);
+            });
+        }
+
+        function processImageFile(key, file) {
+            if (!file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                compressImage(e.target.result, 800, function(compressedBase64) {
+                    updateImageUI(key, compressedBase64);
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function compressImage(base64Str, maxWidth, callback) {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                let width = img.width, height = img.height;
+                if (width > maxWidth) { height = Math.round(height * (maxWidth / width)); width = maxWidth; }
+                canvas.width = width; canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+                callback(canvas.toDataURL('image/jpeg', 0.6)); 
+            };
+            img.src = base64Str;
+        }
+
+        function clearImage(key, event) {
+            if(event) {
+                event.stopPropagation();
+                event.preventDefault();
+            }
+            updateImageUI(key, '');
+        }
+
+        function updateImageUI(key, src) {
+            const inputEl = document.getElementById('info-' + key);
+            if(inputEl) inputEl.value = src;
+            
+            const artImgEl = document.getElementById('art-img');
+            if(key === 'art' && artImgEl) artImgEl.value = src;
+            
+            const vidImgEl = document.getElementById('vid-img');
+            if(key === 'vid' && vidImgEl) vidImgEl.value = src;
+            
+            const sidebarImgEl = document.getElementById('info-sidebar-img');
+            if(key === 'sidebar' && sidebarImgEl) sidebarImgEl.value = src;
+            
+            const logoImgEl = document.getElementById('info-logo');
+            if(key === 'logo' && logoImgEl) logoImgEl.value = src;
+            
+            const previewContainer = document.getElementById('preview-container-' + key);
+            const previewImg = document.getElementById('preview-img-' + key);
+            const placeholder = document.getElementById('placeholder-' + key);
+            
+            if (previewContainer && previewImg && placeholder) {
+                if (src && src.trim() !== '') {
+                    previewImg.src = src; 
+                    previewContainer.classList.remove('hidden'); 
+                    placeholder.classList.add('hidden');
+                } else {
+                    previewContainer.classList.add('hidden'); 
+                    placeholder.classList.remove('hidden');
+                }
+            }
+        }
+
+        function setupGalleryDropZone() {
+            const dropZone = document.getElementById('dropzone-gallery');
+            const fileInput = document.getElementById('file-gallery');
+            if(!dropZone || !fileInput) return;
+
+            dropZone.addEventListener('click', () => fileInput.click());
+            dropZone.addEventListener('dragover', (e) => { 
+                e.preventDefault(); 
+                dropZone.style.backgroundColor = '#DFE8F6'; 
+                dropZone.style.borderColor = '#15428B'; 
+            });
+            dropZone.addEventListener('dragleave', (e) => { 
+                e.preventDefault(); 
+                dropZone.style.backgroundColor = ''; 
+                dropZone.style.borderColor = '#B5B8C8'; 
+            });
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault(); 
+                dropZone.style.backgroundColor = ''; 
+                dropZone.style.borderColor = '#B5B8C8'; 
+                if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    Array.from(e.dataTransfer.files).forEach(file => processGalleryFile(file));
+                }
+            });
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files.length > 0) Array.from(e.target.files).forEach(file => processGalleryFile(file));
+            });
+        }
+
+        function processGalleryFile(file) {
+            if (!file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                compressImage(e.target.result, 600, function(compressedBase64) {
+                    currentGallery.push(compressedBase64);
+                    renderGalleryPreview();
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function renderGalleryPreview() {
+            const wrapper = document.getElementById('gallery-preview-wrapper');
+            if(!wrapper) return;
+            if (currentGallery.length === 0) { wrapper.innerHTML = ``; return; }
+            wrapper.innerHTML = currentGallery.map((src, idx) => `
+                <div class="relative group w-16 h-16 rounded-lg overflow-hidden border border-slate-200 shadow-sm">
+                    <img src="${src}" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-black/50 hidden group-hover:flex items-center justify-center cursor-pointer transition" onclick="removeGalleryImage(${idx}, event)">
+                        <i class="fa-solid fa-trash text-white text-xs"></i>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function removeGalleryImage(index, event) {
+            if(event) event.stopPropagation(); 
+            currentGallery.splice(index, 1);
+            renderGalleryPreview();
+        }
+
+        // --- D. INIT ---
+        function startApp() {
+            if (!isCloudActive) initStorage();
+            
+            if (!sessionStorage.getItem('visited_front')) {
+                let visitsData = getData('visits');
+                visitsData.total += 1;
+                const tDay = getToday();
+                visitsData.daily[tDay] = (visitsData.daily[tDay] || 0) + 1; 
+                saveData('visits', visitsData);
+                sessionStorage.setItem('visited_front', 'true');
+            }
+
+            syncDataToFrontend();
+            renderFrontHome();
+
+            if (sessionStorage.getItem('isLoggedIn') === 'true') {
+                const user = JSON.parse(sessionStorage.getItem('loggedInUser'));
+                if (!user) { sessionStorage.removeItem('isLoggedIn'); }
+                else {
+                    document.getElementById('frontend-wrapper')?.classList.add('hidden');
+                    document.getElementById('admin-container')?.classList.remove('hidden');
+                    
+                    const userNameEl = document.getElementById('admin-user-name-display');
+                    const userRoleEl = document.getElementById('admin-user-role-display');
+                    if(userNameEl) userNameEl.innerText = user.name;
+                    if(userRoleEl) {
+                        let rStr = 'Biên tập viên';
+                        if(user.role === 'Owner') rStr = 'Chủ sở hữu (Super Admin)';
+                        if(user.role === 'Admin') rStr = 'Quản trị viên';
+                        if(user.role === 'Head') rStr = 'Ban Giám Hiệu';
+                        userRoleEl.innerText = rStr;
+                    }
+
+                    const menuUsers = document.getElementById('menu-users');
+                    if(menuUsers) user.role === 'Owner' ? menuUsers.classList.remove('hidden') : menuUsers.classList.add('hidden');
+                    if(menuUsers && user.role==='Owner') menuUsers.classList.add('flex');
+
+                    const menuInfo = document.getElementById('menu-info');
+                    const menuCategories = document.getElementById('menu-categories');
+                    const menuLogs = document.getElementById('menu-logs');
+                    
+                    if (user.role !== 'Moderator') {
+                        if(menuInfo) { menuInfo.classList.remove('hidden'); menuInfo.classList.add('flex'); }
+                        if(menuCategories) { menuCategories.classList.remove('hidden'); menuCategories.classList.add('flex'); }
+                    }
+                    
+                    if (user.role === 'Owner' || user.role === 'Admin') {
+                        if(menuLogs) { menuLogs.classList.remove('hidden'); menuLogs.classList.add('flex'); }
+                    }
+
+                    renderDashboard();
+                }
+            }
+
+            const loader = document.getElementById('cloud-loader');
+            if (loader) {
+                loader.style.opacity = '0';
+                setTimeout(() => loader.remove(), 500);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (window._CloudHelper) {
+                window._CloudHelper.init(inMemoryDB, defaultData, (success) => {
+                    isCloudActive = success;
+                    startApp();
+                });
+            } else {
+                window.addEventListener('CloudHelperReady', () => {
+                    window._CloudHelper.init(inMemoryDB, defaultData, (success) => {
+                        isCloudActive = success;
+                        startApp();
+                    });
+                });
+                setTimeout(() => {
+                    if (!isCloudActive && document.getElementById('cloud-loader')) {
+                        startApp();
+                    }
+                }, 4000); 
+            }
+        });
+
+    </script>
+</body>
+</html>
